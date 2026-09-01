@@ -42,6 +42,18 @@ const ICONS = {
   check: "M20 6L9 17l-5-5",
   clock: "M12 22a10 10 0 100-20 10 10 0 000 20z M12 6v6l4 2",
   chevronDown: "M6 9l6 6 6-6",
+  bell: "M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 01-3.46 0",
+  gear: "M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 008 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 003.68 15a1.65 1.65 0 00-1.51-1H2a2 2 0 110-4h.09A1.65 1.65 0 003.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 3.68V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0020.4 9v.09a1.65 1.65 0 001.51 1H22a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z",
+  logout: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9",
+  external: "M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6 M15 3h6v6 M10 14L21 3",
+  mail: "M4 4h16a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2z M22 6l-10 7L2 6",
+  phone: "M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z",
+  star: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+  users: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 11a4 4 0 100-8 4 4 0 000 8 M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75",
+  file: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8",
+  download: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4 M7 10l5 5 5-5 M12 15V3",
+  trend: "M23 6l-9.5 9.5-5-5L1 18 M17 6h6v6",
+  link: "M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71 M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71",
   chevronRight: "M9 18l6-6-6-6",
   arrowRight: "M5 12h14 M12 5l7 7-7 7",
   book: "M4 19.5A2.5 2.5 0 016.5 17H20 M4 19.5A2.5 2.5 0 006.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z",
@@ -257,16 +269,371 @@ function NavItem({
   )
 }
 
+// ─── Shared: Account menu + Notifications ────────────────────────────────────
+// Set by <App /> so menus rendered deep in the tree can route without prop drilling.
+let NAVIGATE: (page: string) => void = () => {}
+
+const CALENDLY_URL = "https://calendly.com/slugpath-advising/30min"
+
+function MenuRow({
+  icon,
+  label,
+  sub,
+  onClick,
+  tone = "#E2E8F0",
+  trailing,
+}: {
+  icon: string
+  label: string
+  sub?: string
+  onClick: () => void
+  tone?: string
+  trailing?: string
+}) {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        width: "100%",
+        textAlign: "left",
+        background: hov ? "rgba(59,74,102,0.5)" : "none",
+        border: "none",
+        borderRadius: 8,
+        padding: "9px 10px",
+        cursor: "pointer",
+        transition: "background 0.13s",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+      }}
+    >
+      <div
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: 8,
+          flexShrink: 0,
+          background: "rgba(56,189,248,0.12)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Icon d={ICONS[icon as keyof typeof ICONS]} size={14} stroke={tone} />
+      </div>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span
+          style={{
+            display: "block",
+            fontSize: 12.5,
+            fontWeight: 700,
+            color: tone,
+            lineHeight: 1.25,
+          }}
+        >
+          {label}
+        </span>
+        {sub && (
+          <span
+            style={{
+              display: "block",
+              fontSize: 10.5,
+              color: "#94A3B8",
+              marginTop: 2,
+              lineHeight: 1.3,
+            }}
+          >
+            {sub}
+          </span>
+        )}
+      </span>
+      {trailing && (
+        <Icon d={ICONS[trailing as keyof typeof ICONS]} size={12} stroke="#64748B" />
+      )}
+    </button>
+  )
+}
+
+function AccountMenu({
+  onClose,
+  onSignOut,
+  align = "left",
+}: {
+  onClose: () => void
+  onSignOut?: () => void
+  align?: "left" | "right"
+}) {
+  const label = (t: string) => (
+    <div
+      style={{
+        fontSize: 9.5,
+        fontWeight: 800,
+        letterSpacing: 1,
+        textTransform: "uppercase",
+        color: "#64748B",
+        padding: "10px 10px 5px",
+      }}
+    >
+      {t}
+    </div>
+  )
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{ position: "fixed", inset: 0, zIndex: 60 }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: "calc(100% + 8px)",
+          left: align === "left" ? 0 : "auto",
+          right: align === "right" ? 0 : 0,
+          width: align === "right" ? 268 : "auto",
+          zIndex: 61,
+          background: "#212B3D",
+          border: "1px solid #3B4A66",
+          borderRadius: 12,
+          boxShadow: "0 18px 40px rgba(0,0,0,0.5)",
+          padding: 6,
+        }}
+      >
+        {label("Settings & preferences")}
+        <MenuRow
+          icon="gear"
+          label="Settings & preferences"
+          sub="Record, major, commute, health & access"
+          onClick={() => {
+            onClose()
+            NAVIGATE("Settings & Preferences")
+          }}
+        />
+        <MenuRow
+          icon="shield"
+          label="Privacy & data sources"
+          sub="What Slugpath reads, and what it never does"
+          onClick={() => {
+            onClose()
+            NAVIGATE("Privacy & Data")
+          }}
+        />
+        {label("Advising")}
+        <MenuRow
+          icon="calendar"
+          label="Book advising time"
+          sub="calendly.com · 30 min"
+          trailing="external"
+          onClick={() => {
+            window.open(CALENDLY_URL, "_blank", "noopener")
+            onClose()
+          }}
+        />
+        <div
+          style={{
+            height: 1,
+            background: "rgba(59,74,102,0.7)",
+            margin: "6px 8px",
+          }}
+        />
+        <MenuRow
+          icon="logout"
+          label="Sign out"
+          tone="#FCA5A5"
+          onClick={() => {
+            onClose()
+            if (onSignOut) onSignOut()
+          }}
+        />
+      </div>
+    </>
+  )
+}
+
+const COURSE_ALERTS = [
+  {
+    tag: "Instructor change",
+    color: "#38BDF8",
+    title: "CSE 130 · Winter 2026",
+    body: "Prof. A. Nguyen now teaches Section 01. Your saved section is unchanged.",
+    when: "2h ago",
+  },
+  {
+    tag: "Class cancelled",
+    color: "#FCA5A5",
+    title: "MATH 19B · Section 02",
+    body: "Tuesday lecture is cancelled. A recording will be posted by Thursday.",
+    when: "Yesterday",
+  },
+  {
+    tag: "Syllabus updated",
+    color: "#FACC15",
+    title: "CSE 101 · Grading",
+    body: "Midterm weight moved from 25% to 20%; final project now 30%.",
+    when: "2d ago",
+  },
+  {
+    tag: "Room change",
+    color: "#A78BFA",
+    title: "CSE 120 · Lecture",
+    body: "Moved to Thimann 003. Your commute buffer was re-checked and still fits.",
+    when: "3d ago",
+  },
+  {
+    tag: "Waitlist moved",
+    color: "#34D399",
+    title: "CSE 115A · Section 01",
+    body: "You are now #3 of 12. Slugpath will hold your backup plan until it clears.",
+    when: "4d ago",
+  },
+  {
+    tag: "Enrollment window",
+    color: "#FBBF24",
+    title: "Second pass opens Nov 14",
+    body: "Enrollment opens 9:00 AM. Your plan is ready to submit.",
+    when: "1w ago",
+  },
+]
+
+function NotificationsPanel({ onClose }: { onClose: () => void }) {
+  return (
+    <>
+      <div
+        onClick={onClose}
+        style={{ position: "fixed", inset: 0, zIndex: 60 }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: "calc(100% + 8px)",
+          left: 0,
+          width: 330,
+          maxHeight: 420,
+          overflowY: "auto",
+          zIndex: 61,
+          background: "#212B3D",
+          border: "1px solid #3B4A66",
+          borderRadius: 12,
+          boxShadow: "0 18px 40px rgba(0,0,0,0.5)",
+        }}
+      >
+        <div
+          style={{
+            padding: "13px 14px 11px",
+            borderBottom: "1px solid rgba(59,74,102,0.7)",
+            position: "sticky",
+            top: 0,
+            background: "#212B3D",
+            borderRadius: "12px 12px 0 0",
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 800, color: "#FFFFFF" }}>
+            Changes to your courses
+          </div>
+          <div
+            style={{
+              fontSize: 11,
+              color: "#94A3B8",
+              marginTop: 3,
+              lineHeight: 1.45,
+            }}
+          >
+            Instructor swaps, cancelled meetings, syllabus and room updates, and
+            waitlist movement — only for classes in your plan.
+          </div>
+        </div>
+        <div style={{ padding: 6 }}>
+          {COURSE_ALERTS.map((a) => (
+            <div
+              key={a.title + a.tag}
+              style={{
+                display: "flex",
+                gap: 10,
+                padding: "10px 9px",
+                borderRadius: 9,
+              }}
+            >
+              <div
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: a.color,
+                  marginTop: 6,
+                  flexShrink: 0,
+                  boxShadow: "0 0 8px " + a.color,
+                }}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: 800,
+                      letterSpacing: 0.6,
+                      textTransform: "uppercase",
+                      color: a.color,
+                    }}
+                  >
+                    {a.tag}
+                  </span>
+                  <span style={{ fontSize: 10, color: "#64748B", flexShrink: 0 }}>
+                    {a.when}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: "#F1F5F9",
+                    marginTop: 3,
+                  }}
+                >
+                  {a.title}
+                </div>
+                <div
+                  style={{
+                    fontSize: 11.5,
+                    color: "#94A3B8",
+                    marginTop: 3,
+                    lineHeight: 1.45,
+                  }}
+                >
+                  {a.body}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
+}
+
 // ─── Shared: Sidebar ──────────────────────────────────────────────────────────
 function Sidebar({
   activeNav,
   setActiveNav,
   onOpenAssistant,
+  onSignOut,
 }: {
   activeNav: string
   setActiveNav: (v: string) => void
   onOpenAssistant: () => void
+  onSignOut: () => void
 }) {
+  const [acctOpen, setAcctOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
   const navItems = [
     { icon: "home", label: "Overview" },
     { icon: "map", label: "Degree Planner" },
@@ -376,62 +743,152 @@ function Sidebar({
         </span>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          background: "rgba(59,74,102,0.3)",
-          border: "1px solid #3B4A66",
-          borderRadius: 10,
-          padding: "10px 12px",
-          margin: "0 0 20px",
-          cursor: "pointer",
-        }}
-      >
+      <div style={{ position: "relative", margin: "0 0 10px" }}>
         <div
+          onClick={() => {
+            setAcctOpen((v) => !v)
+            setNotifOpen(false)
+          }}
           style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, #0A4B6E, #0284C7)",
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            fontSize: 12,
-            fontWeight: 800,
-            color: "#fff",
-            flexShrink: 0,
-            boxShadow: "0 0 10px rgba(56,189,248,0.3)",
+            gap: 10,
+            background: acctOpen
+              ? "rgba(56,189,248,0.1)"
+              : "rgba(59,74,102,0.3)",
+            border: acctOpen ? "1px solid #38BDF8" : "1px solid #3B4A66",
+            borderRadius: 10,
+            padding: "10px 12px",
+            cursor: "pointer",
+            transition: "background 0.15s, border-color 0.15s",
           }}
         >
-          MR
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              fontSize: 13,
-              fontWeight: 700,
-              color: "#FFFFFF",
-              lineHeight: 1.2,
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              background: "linear-gradient(135deg, #0A4B6E, #0284C7)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 12,
+              fontWeight: 800,
+              color: "#fff",
+              flexShrink: 0,
+              boxShadow: "0 0 10px rgba(56,189,248,0.3)",
             }}
           >
-            Maya Rivera
+            {userInitials()}
           </div>
-          <div
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: "#FFFFFF",
+                lineHeight: 1.2,
+              }}
+            >
+              {userName()}
+            </div>
+            <div
+              style={{
+                fontSize: 11,
+                color: "#94A3B8",
+                marginTop: 2,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Computer Science B.S.
+            </div>
+          </div>
+          <span
             style={{
-              fontSize: 11,
-              color: "#94A3B8",
-              marginTop: 2,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              display: "flex",
+              transform: acctOpen ? "rotate(180deg)" : "none",
+              transition: "transform 0.18s",
             }}
           >
-            Computer Science B.S.
-          </div>
+            <Icon
+              d={ICONS.chevronDown}
+              size={14}
+              stroke={acctOpen ? "#38BDF8" : "#94A3B8"}
+            />
+          </span>
         </div>
-        <Icon d={ICONS.chevronDown} size={14} stroke="#94A3B8" />
+        {acctOpen && (
+          <AccountMenu onClose={() => setAcctOpen(false)} onSignOut={onSignOut} />
+        )}
+      </div>
+
+      <div style={{ position: "relative", margin: "0 0 18px" }}>
+        <div
+          onClick={() => {
+            setNotifOpen((v) => !v)
+            setAcctOpen(false)
+          }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            background: notifOpen ? "rgba(56,189,248,0.1)" : "transparent",
+            border: notifOpen
+              ? "1px solid #38BDF8"
+              : "1px solid rgba(59,74,102,0.6)",
+            borderRadius: 10,
+            padding: "9px 12px",
+            cursor: "pointer",
+            transition: "background 0.15s, border-color 0.15s",
+          }}
+        >
+          <span style={{ position: "relative", display: "flex" }}>
+            <Icon
+              d={ICONS.bell}
+              size={15}
+              stroke={notifOpen ? "#38BDF8" : "#94A3B8"}
+            />
+            <span
+              style={{
+                position: "absolute",
+                top: -3,
+                right: -4,
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: "#FBBF24",
+                boxShadow: "0 0 6px rgba(251,191,36,0.9)",
+              }}
+            />
+          </span>
+          <span
+            style={{
+              flex: 1,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: notifOpen ? "#FFFFFF" : "#CBD5E1",
+            }}
+          >
+            Course alerts
+          </span>
+          <span
+            style={{
+              fontSize: 10.5,
+              fontWeight: 800,
+              color: "#0B0F17",
+              background: "#FBBF24",
+              borderRadius: 999,
+              padding: "1px 7px",
+            }}
+          >
+            {COURSE_ALERTS.length}
+          </span>
+        </div>
+        {notifOpen && (
+          <NotificationsPanel onClose={() => setNotifOpen(false)} />
+        )}
       </div>
 
       <nav
@@ -567,6 +1024,31 @@ function Sidebar({
             Help & Sources
           </span>
         </button>
+        <button
+          onClick={onSignOut}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            width: "100%",
+            background: "rgba(59,74,102,0.28)",
+            border: "1px solid #3B4A66",
+            borderRadius: 8,
+            padding: "9px 12px",
+            cursor: "pointer",
+            color: "#CBD5E1",
+            fontSize: 12,
+            fontWeight: 600,
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+          }}
+        >
+          <Icon
+            d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9"
+            size={14}
+            stroke="#94A3B8"
+          />
+          Sign out
+        </button>
       </div>
     </aside>
   )
@@ -581,11 +1063,14 @@ function Header({
   crumbNav?: (crumb: string) => void
   searchPlaceholder?: string
 }) {
+  const [hdrMenu, setHdrMenu] = useState(false)
   return (
     <header
       style={{
         height: 64,
         flexShrink: 0,
+        position: "relative",
+        zIndex: 90,
         borderBottom: "1px solid rgba(59,74,102,0.5)",
         display: "flex",
         alignItems: "center",
@@ -650,22 +1135,31 @@ function Header({
             {searchPlaceholder}
           </span>
         </div>
-        <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, #0A4B6E, #0284C7)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: 12,
-            fontWeight: 800,
-            cursor: "pointer",
-            boxShadow: "0 0 10px rgba(56,189,248,0.3)",
-          }}
-        >
-          MR
+        <div style={{ position: "relative" }}>
+          <div
+            onClick={() => setHdrMenu((v) => !v)}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              background: "linear-gradient(135deg, #0A4B6E, #0284C7)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 12,
+              fontWeight: 800,
+              cursor: "pointer",
+              boxShadow: hdrMenu
+                ? "0 0 0 2px #38BDF8, 0 0 12px rgba(56,189,248,0.5)"
+                : "0 0 10px rgba(56,189,248,0.3)",
+              transition: "box-shadow 0.15s",
+            }}
+          >
+            {userInitials()}
+          </div>
+          {hdrMenu && (
+            <AccountMenu align="right" onClose={() => setHdrMenu(false)} />
+          )}
         </div>
       </div>
     </header>
@@ -1037,7 +1531,7 @@ function OverviewPage({ navigateTo }: { navigateTo: (p: string) => void }) {
                 whiteSpace: "nowrap",
               }}
             >
-              Good Morning, Maya.
+              Good Morning, {userFirst()}.
             </div>
             <div
               style={{
@@ -3309,7 +3803,14 @@ function CourseExplorerPage({
 
 // ─── PAGE 4: Course Insights ──────────────────────────────────────────────────
 
-const INSIGHT_TABS = ["Overview", "Sections", "Insights", "Syllabi", "Related"]
+const INSIGHT_TABS = [
+  "Overview",
+  "Sections",
+  "Insights",
+  "Professors",
+  "Syllabi",
+  "Related",
+]
 
 function InsightTabBar({
   active,
@@ -3324,6 +3825,7 @@ function InsightTabBar({
         display: "flex",
         gap: 0,
         flexShrink: 0,
+        flexWrap: "wrap",
         borderBottom: "1px solid rgba(59,74,102,0.5)",
         padding: "0 32px",
       }}
@@ -3545,6 +4047,1404 @@ function SectionRow({
   )
 }
 
+// ─── Course Insights: tab content ────────────────────────────────────────────
+
+function SourceBar({ source, updated }: { source: string; updated: string }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "8px 12px",
+        background: "rgba(56,189,248,0.07)",
+        border: "1px solid rgba(56,189,248,0.22)",
+        borderRadius: 9,
+        marginBottom: 18,
+      }}
+    >
+      <Icon d={ICONS.shield} size={13} stroke="#38BDF8" />
+      <span style={{ fontSize: 11.5, color: "#CBD5E1", flex: 1 }}>
+        Pulled from <strong style={{ color: "#38BDF8" }}>{source}</strong>
+      </span>
+      <span style={{ fontSize: 10.5, color: "#64748B" }}>Synced {updated}</span>
+    </div>
+  )
+}
+
+function Panel({
+  title,
+  sub,
+  children,
+}: {
+  title: string
+  sub?: string
+  children: any
+}) {
+  return (
+    <div
+      style={{
+        background: "#212B3D",
+        border: "1px solid #3B4A66",
+        borderRadius: 14,
+        padding: 18,
+      }}
+    >
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFFFF" }}>
+          {title}
+        </div>
+        {sub && (
+          <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 3 }}>
+            {sub}
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function Metric({
+  value,
+  label,
+  note,
+  color,
+}: {
+  value: string
+  label: string
+  note: string
+  color: string
+}) {
+  return (
+    <div
+      style={{
+        background: "#212B3D",
+        border: "1px solid #3B4A66",
+        borderRadius: 12,
+        padding: "14px 16px",
+      }}
+    >
+      <div
+        style={{ fontSize: 26, fontWeight: 800, color, letterSpacing: -0.8 }}
+      >
+        {value}
+      </div>
+      <div
+        style={{
+          fontSize: 11.5,
+          fontWeight: 700,
+          color: "#E2E8F0",
+          marginTop: 4,
+        }}
+      >
+        {label}
+      </div>
+      <div style={{ fontSize: 10.5, color: "#64748B", marginTop: 3 }}>
+        {note}
+      </div>
+    </div>
+  )
+}
+
+function Bar({
+  label,
+  pct,
+  color,
+  right,
+}: {
+  label: string
+  pct: number
+  color: string
+  right: string
+}) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          color: "#94A3B8",
+          width: 18,
+          flexShrink: 0,
+        }}
+      >
+        {label}
+      </span>
+      <div
+        style={{
+          flex: 1,
+          height: 8,
+          borderRadius: 999,
+          background: "rgba(59,74,102,0.6)",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            width: pct + "%",
+            height: "100%",
+            background: color,
+            borderRadius: 999,
+          }}
+        />
+      </div>
+      <span
+        style={{
+          fontSize: 10.5,
+          color: "#CBD5E1",
+          width: 34,
+          textAlign: "right",
+          flexShrink: 0,
+        }}
+      >
+        {right}
+      </span>
+    </div>
+  )
+}
+
+function Chip({ text, color }: { text: string; color: string }) {
+  return (
+    <span
+      style={{
+        fontSize: 10.5,
+        fontWeight: 700,
+        color,
+        background: "rgba(59,74,102,0.45)",
+        border: "1px solid rgba(59,74,102,0.9)",
+        borderRadius: 999,
+        padding: "4px 10px",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
+    </span>
+  )
+}
+
+const SECTION_ROWS = [
+  {
+    id: "01",
+    type: "Lecture",
+    crn: "42117",
+    days: "MWF",
+    time: "10:40–11:45 AM",
+    room: "Thimann 003",
+    prof: "A. Nguyen",
+    seats: "112 / 120",
+    wait: "0",
+    status: "Open",
+    tone: "#34D399",
+  },
+  {
+    id: "01A",
+    type: "Lab",
+    crn: "42118",
+    days: "Tue",
+    time: "2:00–3:45 PM",
+    room: "BE 109",
+    prof: "TA · J. Ortiz",
+    seats: "38 / 40",
+    wait: "0",
+    status: "Open",
+    tone: "#34D399",
+  },
+  {
+    id: "01B",
+    type: "Lab",
+    crn: "42119",
+    days: "Wed",
+    time: "8:00–9:45 AM",
+    room: "BE 109",
+    prof: "TA · K. Shah",
+    seats: "40 / 40",
+    wait: "6",
+    status: "Waitlist",
+    tone: "#FBBF24",
+  },
+  {
+    id: "02",
+    type: "Lecture",
+    crn: "42120",
+    days: "TuTh",
+    time: "9:20–10:55 AM",
+    room: "Stevenson 150",
+    prof: "R. Patel",
+    seats: "120 / 120",
+    wait: "14",
+    status: "Waitlist",
+    tone: "#FBBF24",
+  },
+  {
+    id: "02A",
+    type: "Lab",
+    crn: "42121",
+    days: "Fri",
+    time: "1:00–2:45 PM",
+    room: "BE 105",
+    prof: "TA · L. Chen",
+    seats: "22 / 40",
+    wait: "0",
+    status: "Open",
+    tone: "#34D399",
+  },
+]
+
+function SectionsTab() {
+  const head = [
+    "Section",
+    "CRN",
+    "Days",
+    "Time",
+    "Location",
+    "Instructor",
+    "Seats",
+    "WL",
+    "Status",
+  ]
+  return (
+    <div style={{ padding: "22px 32px 32px" }}>
+      <SourceBar source="MyUCSC Class Search · Winter 2026" updated="14 min ago" />
+      <div
+        style={{
+          background: "#212B3D",
+          border: "1px solid #3B4A66",
+          borderRadius: 14,
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "78px 62px 58px 1.15fr 1.05fr 1.05fr 78px 40px 82px",
+            gap: 10,
+            padding: "11px 16px",
+            background: "rgba(59,74,102,0.35)",
+            borderBottom: "1px solid #3B4A66",
+          }}
+        >
+          {head.map((h) => (
+            <span
+              key={h}
+              style={{
+                fontSize: 9.5,
+                fontWeight: 800,
+                letterSpacing: 0.7,
+                textTransform: "uppercase",
+                color: "#94A3B8",
+              }}
+            >
+              {h}
+            </span>
+          ))}
+        </div>
+        {SECTION_ROWS.map((r, i) => (
+          <div
+            key={r.crn}
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "78px 62px 58px 1.15fr 1.05fr 1.05fr 78px 40px 82px",
+              gap: 10,
+              padding: "13px 16px",
+              alignItems: "center",
+              borderBottom:
+                i === SECTION_ROWS.length - 1
+                  ? "none"
+                  : "1px solid rgba(59,74,102,0.5)",
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 800, color: "#FFFFFF" }}>
+              {r.id}
+              <span
+                style={{
+                  display: "block",
+                  fontSize: 9.5,
+                  fontWeight: 600,
+                  color: "#64748B",
+                }}
+              >
+                {r.type}
+              </span>
+            </span>
+            <span
+              style={{
+                fontSize: 11.5,
+                color: "#94A3B8",
+                fontFamily: "'JetBrains Mono', monospace",
+              }}
+            >
+              {r.crn}
+            </span>
+            <span style={{ fontSize: 11.5, color: "#E2E8F0" }}>{r.days}</span>
+            <span style={{ fontSize: 11.5, color: "#E2E8F0" }}>{r.time}</span>
+            <span style={{ fontSize: 11.5, color: "#CBD5E1" }}>{r.room}</span>
+            <span style={{ fontSize: 11.5, color: "#CBD5E1" }}>{r.prof}</span>
+            <span style={{ fontSize: 11.5, color: "#E2E8F0" }}>{r.seats}</span>
+            <span style={{ fontSize: 11.5, color: r.wait === "0" ? "#64748B" : "#FBBF24" }}>
+              {r.wait}
+            </span>
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 800,
+                color: r.tone,
+                background: "rgba(59,74,102,0.5)",
+                borderRadius: 999,
+                padding: "4px 9px",
+                textAlign: "center",
+              }}
+            >
+              {r.status}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div
+        style={{
+          fontSize: 11,
+          color: "#64748B",
+          marginTop: 12,
+          lineHeight: 1.5,
+        }}
+      >
+        Section 01B starts at 8:00 AM — outside your earliest-class preference.
+        Slugpath ranked Section 01A first for that reason.
+      </div>
+    </div>
+  )
+}
+
+const QUOTES = [
+  {
+    t: "The lectures build on each other, so falling behind one week costs you two. Going to office hours early fixed that for me.",
+    m: "Verified · completed Fall 2025",
+  },
+  {
+    t: "Heavy reading, but the projects are the closest thing to real engineering work I have done at UCSC.",
+    m: "Verified · completed Winter 2025",
+  },
+  {
+    t: "Grading is fair and the rubric is public. The midterm is the hard part, not the final.",
+    m: "Verified · completed Spring 2025",
+  },
+]
+
+function AddInsightCard() {
+  const [stage, setStage] = useState<"idle" | "verify" | "write" | "done">("idle")
+  const [classId, setClassId] = useState("")
+  const [error, setError] = useState("")
+  const [rating, setRating] = useState(0)
+  const [tags, setTags] = useState<string[]>([])
+  const [text, setText] = useState("")
+
+  const VALID = SECTION_ROWS.map((r) => r.crn)
+  const TAGS = [
+    "Workload",
+    "Teaching style",
+    "Exams & grading",
+    "Labs",
+    "Real-world value",
+    "Accessibility",
+  ]
+
+  const verify = () => {
+    const id = classId.trim()
+    if (!/^[0-9]{5}$/.test(id)) {
+      setError("Class IDs are five digits. Check the number on MyUCSC.")
+      return
+    }
+    if (!VALID.includes(id)) {
+      setError(
+        "We could not match that Class ID to an enrollment in this course.",
+      )
+      return
+    }
+    setError("")
+    setStage("write")
+  }
+
+  const toggleTag = (t: string) =>
+    setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])
+
+  if (stage === "idle")
+    return (
+      <button
+        onClick={() => setStage("verify")}
+        style={{
+          width: "100%",
+          marginTop: 12,
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          background: "rgba(56,189,248,0.04)",
+          border: "1.5px dashed rgba(56,189,248,0.4)",
+          borderRadius: 14,
+          padding: "18px 20px",
+          cursor: "pointer",
+          textAlign: "left",
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        }}
+      >
+        <span
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 10,
+            flexShrink: 0,
+            background: "rgba(56,189,248,0.14)",
+            border: "1px solid rgba(56,189,248,0.35)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 20,
+            fontWeight: 400,
+            color: "#38BDF8",
+            lineHeight: 1,
+          }}
+        >
+          +
+        </span>
+        <span style={{ flex: 1 }}>
+          <span style={{ display: "block", fontSize: 13.5, fontWeight: 800, color: "#FFFFFF" }}>
+            Add your own insight
+          </span>
+          <span style={{ display: "block", fontSize: 11.5, color: "#94A3B8", marginTop: 3 }}>
+            Took this course? Share what the numbers do not say. Verified
+            students only.
+          </span>
+        </span>
+        <Icon d={ICONS.chevronRight} size={15} stroke="#38BDF8" />
+      </button>
+    )
+
+  if (stage === "done")
+    return (
+      <div
+        style={{
+          width: "100%",
+          marginTop: 12,
+          display: "flex",
+          alignItems: "center",
+          gap: 14,
+          background: "rgba(16,185,129,0.07)",
+          border: "1px solid rgba(52,211,153,0.4)",
+          borderRadius: 14,
+          padding: "18px 20px",
+        }}
+      >
+        <span
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 10,
+            flexShrink: 0,
+            background: "rgba(52,211,153,0.15)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon d={ICONS.check} size={17} stroke="#34D399" strokeWidth={2.5} />
+        </span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFFFF" }}>
+            Insight submitted for review
+          </div>
+          <div style={{ fontSize: 11.5, color: "#94A3B8", marginTop: 3 }}>
+            Enrollment confirmed against Class ID {classId}. It appears under
+            verified evaluations once a moderator clears it.
+          </div>
+        </div>
+        <button
+          onClick={() => {
+            setStage("idle")
+            setClassId("")
+            setRating(0)
+            setTags([])
+            setText("")
+          }}
+          style={{
+            background: "none",
+            border: "1px solid #3B4A66",
+            color: "#CBD5E1",
+            borderRadius: 9,
+            padding: "8px 14px",
+            fontSize: 11.5,
+            fontWeight: 700,
+            cursor: "pointer",
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+          }}
+        >
+          Add another
+        </button>
+      </div>
+    )
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        marginTop: 12,
+        background: "#212B3D",
+        border: "1px solid rgba(56,189,248,0.35)",
+        borderRadius: 14,
+        padding: 20,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFFFF", flex: 1 }}>
+          {stage === "verify" ? "Verify your enrollment" : "Write your insight"}
+        </span>
+        <button
+          onClick={() => {
+            setStage("idle")
+            setError("")
+          }}
+          style={{
+            background: "none",
+            border: "none",
+            color: "#64748B",
+            fontSize: 16,
+            cursor: "pointer",
+            padding: 0,
+            lineHeight: 1,
+          }}
+        >
+          ✕
+        </button>
+      </div>
+
+      {stage === "verify" ? (
+        <div style={{ maxWidth: 460 }}>
+          <div style={{ fontSize: 11.5, color: "#94A3B8", lineHeight: 1.6, marginBottom: 16 }}>
+            Only students who actually took this course can post. Enter the
+            5-digit Class ID from the section you were enrolled in — it is listed
+            next to the course on your MyUCSC class schedule.
+          </div>
+          <FieldLabel text="Class ID (CRN)" />
+          <div style={{ display: "flex", gap: 9 }}>
+            <input
+              value={classId}
+              onChange={(e) => {
+                setClassId(e.target.value.replace(/[^0-9]/g, "").slice(0, 5))
+                setError("")
+              }}
+              placeholder="42117"
+              inputMode="numeric"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                background: "rgba(59,74,102,0.35)",
+                border: error ? "1px solid #F87171" : "1px solid #3B4A66",
+                borderRadius: 9,
+                padding: "11px 13px",
+                fontSize: 14,
+                letterSpacing: 2,
+                color: "#F1F5F9",
+                fontFamily: "'JetBrains Mono', monospace",
+                outline: "none",
+              }}
+            />
+            <button
+              onClick={verify}
+              style={{
+                flexShrink: 0,
+                background: "#38BDF8",
+                border: "none",
+                color: "#04121C",
+                borderRadius: 9,
+                padding: "11px 20px",
+                fontSize: 12.5,
+                fontWeight: 800,
+                cursor: "pointer",
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+              }}
+            >
+              Verify
+            </button>
+          </div>
+          {error && (
+            <div style={{ fontSize: 11.5, color: "#F87171", marginTop: 9 }}>
+              {error}
+            </div>
+          )}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 9,
+              marginTop: 16,
+              padding: "11px 13px",
+              background: "rgba(56,189,248,0.05)",
+              border: "1px solid rgba(56,189,248,0.18)",
+              borderRadius: 10,
+            }}
+          >
+            <Icon d={ICONS.shield} size={14} stroke="#38BDF8" />
+            <span style={{ fontSize: 11, color: "#94A3B8", lineHeight: 1.5 }}>
+              Your Class ID is checked against the registrar and never shown on
+              your post. Insights publish under your term only, not your name.
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              marginBottom: 18,
+              padding: "9px 12px",
+              background: "rgba(16,185,129,0.08)",
+              border: "1px solid rgba(52,211,153,0.3)",
+              borderRadius: 9,
+            }}
+          >
+            <Icon d={ICONS.check} size={13} stroke="#34D399" strokeWidth={2.5} />
+            <span style={{ fontSize: 11.5, color: "#34D399", fontWeight: 700 }}>
+              Enrollment verified · Class ID {classId}
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 20 }}>
+            <div>
+              <FieldLabel text="Overall rating" />
+              <div style={{ display: "flex", gap: 6, marginBottom: 18 }}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => setRating(n)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      cursor: "pointer",
+                      padding: 2,
+                      lineHeight: 0,
+                    }}
+                  >
+                    <Icon
+                      d={ICONS.star}
+                      size={22}
+                      stroke={n <= rating ? "#FACC15" : "#3B4A66"}
+                      fill={n <= rating ? "#FACC15" : "none"}
+                    />
+                  </button>
+                ))}
+              </div>
+              <FieldLabel text="What is this about?" />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {TAGS.map((t) => (
+                  <PickChip
+                    key={t}
+                    text={t}
+                    on={tags.includes(t)}
+                    onClick={() => toggleTag(t)}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <FieldLabel text="Your insight" />
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="What would you tell a student deciding whether to take this? Be specific about workload, pacing, and what actually helped."
+                style={{
+                  width: "100%",
+                  minHeight: 128,
+                  resize: "vertical",
+                  background: "rgba(59,74,102,0.35)",
+                  border: "1px solid #3B4A66",
+                  borderRadius: 9,
+                  padding: "11px 13px",
+                  fontSize: 12.5,
+                  color: "#F1F5F9",
+                  lineHeight: 1.6,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  outline: "none",
+                  boxSizing: "border-box",
+                }}
+              />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginTop: 12,
+                }}
+              >
+                <span style={{ fontSize: 10.5, color: "#64748B", flex: 1 }}>
+                  {text.length} / 600 · posts as "Verified · completed Winter 2026"
+                </span>
+                <button
+                  onClick={() => setStage("done")}
+                  disabled={text.trim().length < 20 || rating === 0}
+                  style={{
+                    background:
+                      text.trim().length >= 20 && rating > 0
+                        ? "#10B981"
+                        : "rgba(59,74,102,0.6)",
+                    border: "none",
+                    color:
+                      text.trim().length >= 20 && rating > 0
+                        ? "#04140E"
+                        : "#64748B",
+                    borderRadius: 9,
+                    padding: "10px 20px",
+                    fontSize: 12.5,
+                    fontWeight: 800,
+                    cursor:
+                      text.trim().length >= 20 && rating > 0
+                        ? "pointer"
+                        : "not-allowed",
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
+                >
+                  Submit insight
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function InsightsTab() {
+  return (
+    <div style={{ padding: "22px 32px 32px" }}>
+      <SourceBar
+        source="MyUCSC records, UCSC Course Evaluations & registrar grade archive"
+        updated="today, 6:00 AM"
+      />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(4, 1fr)",
+          gap: 12,
+          marginBottom: 16,
+        }}
+      >
+        <Metric value="3.8" label="Difficulty" note="out of 5 · 412 responses" color="#FBBF24" />
+        <Metric value="87%" label="Pass rate" note="C or better · last 6 quarters" color="#34D399" />
+        <Metric value="4.2" label="Engagement" note="out of 5 · lecture attendance" color="#38BDF8" />
+        <Metric value="11 hrs" label="Median workload" note="per week outside class" color="#A78BFA" />
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+          marginBottom: 12,
+        }}
+      >
+        <Panel title="Grade distribution" sub="Registrar archive · 6-quarter average">
+          <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+            <Bar label="A" pct={34} color="#34D399" right="34%" />
+            <Bar label="B" pct={38} color="#38BDF8" right="38%" />
+            <Bar label="C" pct={15} color="#FBBF24" right="15%" />
+            <Bar label="D" pct={7} color="#FB923C" right="7%" />
+            <Bar label="F" pct={6} color="#F87171" right="6%" />
+          </div>
+        </Panel>
+
+        <Panel title="Where this shows up after graduation" sub="Mapped to your Software Engineering track">
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 12 }}>
+            <Chip text="Systems design interviews" color="#38BDF8" />
+            <Chip text="Backend infrastructure" color="#34D399" />
+            <Chip text="Distributed services" color="#A78BFA" />
+            <Chip text="Performance debugging" color="#FBBF24" />
+          </div>
+          <div style={{ fontSize: 11.5, color: "#CBD5E1", lineHeight: 1.6 }}>
+            Named as a prerequisite in 61% of UCSC-affiliated new-grad SWE
+            postings collected this year. Alumni most often cite the final
+            project when describing this course in interviews.
+          </div>
+        </Panel>
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+        }}
+      >
+        <Panel title="Instructor comparison" sub="Same course, last four offerings">
+          <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+            {[
+              { n: "Dr. A. Nguyen", r: "4.6", d: "Moderate", p: "91%", c: "#34D399" },
+              { n: "Dr. R. Patel", r: "4.2", d: "Hard", p: "84%", c: "#FBBF24" },
+              { n: "Dr. E. Marquez", r: "4.8", d: "Moderate", p: "93%", c: "#34D399" },
+            ].map((p) => (
+              <div
+                key={p.n}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  paddingBottom: 10,
+                  borderBottom: "1px solid rgba(59,74,102,0.5)",
+                }}
+              >
+                <span style={{ flex: 1, fontSize: 12, fontWeight: 700, color: "#F1F5F9" }}>
+                  {p.n}
+                </span>
+                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <Icon d={ICONS.star} size={11} stroke="#FACC15" />
+                  <span style={{ fontSize: 11.5, color: "#FACC15", fontWeight: 700 }}>
+                    {p.r}
+                  </span>
+                </span>
+                <span style={{ fontSize: 10.5, color: "#94A3B8", width: 62 }}>
+                  {p.d}
+                </span>
+                <span style={{ fontSize: 11.5, fontWeight: 700, color: p.c, width: 34, textAlign: "right" }}>
+                  {p.p}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Panel>
+
+        <Panel title="What students said" sub="Verified UCSC course evaluations">
+          <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+            {QUOTES.map((q) => (
+              <div
+                key={q.m}
+                style={{
+                  borderLeft: "2px solid rgba(56,189,248,0.5)",
+                  paddingLeft: 11,
+                }}
+              >
+                <div style={{ fontSize: 11.5, color: "#E2E8F0", lineHeight: 1.55 }}>
+                  {q.t}
+                </div>
+                <div style={{ fontSize: 10, color: "#64748B", marginTop: 4 }}>
+                  {q.m}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <AddInsightCard />
+    </div>
+  )
+}
+
+const PROFESSORS = [
+  {
+    name: "Dr. Aisha Nguyen",
+    title: "Associate Professor, Computer Science & Engineering",
+    rating: "4.6",
+    reviews: "214 evaluations",
+    phone: "(831) 459-2101",
+    email: "anguyen@ucsc.edu",
+    cal: "calendly.com/anguyen-ucsc",
+    tags: ["Teaches Section 01", "Office hrs Mon 2–4"],
+  },
+  {
+    name: "Dr. Ravi Patel",
+    title: "Teaching Professor, Computer Science & Engineering",
+    rating: "4.2",
+    reviews: "308 evaluations",
+    phone: "(831) 459-2188",
+    email: "rpatel@ucsc.edu",
+    cal: "calendly.com/rpatel-ucsc",
+    tags: ["Teaches Section 02", "Office hrs Thu 10–12"],
+  },
+  {
+    name: "Dr. Elena Marquez",
+    title: "Professor, Applied Mathematics",
+    rating: "4.8",
+    reviews: "176 evaluations",
+    phone: "(831) 459-2447",
+    email: "emarquez@ucsc.edu",
+    cal: "calendly.com/emarquez-ucsc",
+    tags: ["Prior offering", "Office hrs Wed 1–3"],
+  },
+  {
+    name: "Dr. Tom Baker",
+    title: "Lecturer, Technology & Information Management",
+    rating: "3.9",
+    reviews: "97 evaluations",
+    phone: "(831) 459-2310",
+    email: "tbaker@ucsc.edu",
+    cal: "calendly.com/tbaker-ucsc",
+    tags: ["Cross-listed section", "Office hrs Fri 9–11"],
+  },
+]
+
+function ProfessorsTab() {
+  return (
+    <div style={{ padding: "22px 32px 32px" }}>
+      <SourceBar source="UCSC Faculty Directory & Course Evaluations" updated="today, 6:00 AM" />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 12,
+        }}
+      >
+        {PROFESSORS.map((p) => (
+          <div
+            key={p.email}
+            style={{
+              background: "#212B3D",
+              border: "1px solid #3B4A66",
+              borderRadius: 14,
+              padding: 18,
+              display: "flex",
+              flexDirection: "column",
+              gap: 13,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  background: "linear-gradient(135deg, #0A4B6E, #0284C7)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 13,
+                  fontWeight: 800,
+                  color: "#fff",
+                }}
+              >
+                {p.name.split(" ")[1].charAt(0) + p.name.split(" ")[2].charAt(0)}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF" }}>
+                  {p.name}
+                </div>
+                <div
+                  style={{
+                    fontSize: 11,
+                    color: "#94A3B8",
+                    marginTop: 3,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {p.title}
+                </div>
+              </div>
+              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <Icon d={ICONS.star} size={12} stroke="#FACC15" />
+                  <span style={{ fontSize: 15, fontWeight: 800, color: "#FACC15" }}>
+                    {p.rating}
+                  </span>
+                </div>
+                <div style={{ fontSize: 9.5, color: "#64748B", marginTop: 2 }}>
+                  {p.reviews}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {p.tags.map((t) => (
+                <Chip key={t} text={t} color="#CBD5E1" />
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                paddingTop: 12,
+                borderTop: "1px solid rgba(59,74,102,0.6)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon d={ICONS.phone} size={12} stroke="#64748B" />
+                <span style={{ fontSize: 11.5, color: "#CBD5E1" }}>{p.phone}</span>
+              </div>
+              <a
+                href={"mailto:" + p.email}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  textDecoration: "none",
+                }}
+              >
+                <Icon d={ICONS.mail} size={12} stroke="#64748B" />
+                <span style={{ fontSize: 11.5, color: "#38BDF8" }}>{p.email}</span>
+              </a>
+              <a
+                href={"https://" + p.cal}
+                target="_blank"
+                rel="noopener"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  textDecoration: "none",
+                }}
+              >
+                <Icon d={ICONS.calendar} size={12} stroke="#64748B" />
+                <span style={{ fontSize: 11.5, color: "#38BDF8", flex: 1 }}>
+                  {p.cal}
+                </span>
+                <Icon d={ICONS.external} size={11} stroke="#64748B" />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const SYLLABI = [
+  {
+    term: "Winter 2026",
+    prof: "Dr. A. Nguyen",
+    status: "Current",
+    tone: "#34D399",
+    units: "5 units · 3 lectures + 1 lab",
+    topics: ["Processes & threads", "Memory management", "File systems", "Concurrency"],
+    grading: [
+      ["Final project", 30],
+      ["Midterm", 20],
+      ["Labs", 25],
+      ["Final exam", 25],
+    ],
+  },
+  {
+    term: "Fall 2025",
+    prof: "Dr. R. Patel",
+    status: "Archived",
+    tone: "#94A3B8",
+    units: "5 units · 2 lectures + 1 lab",
+    topics: ["Scheduling", "Virtual memory", "Storage", "Distributed basics"],
+    grading: [
+      ["Midterms (2)", 40],
+      ["Labs", 30],
+      ["Final exam", 30],
+    ],
+  },
+  {
+    term: "Spring 2025",
+    prof: "Dr. E. Marquez",
+    status: "Archived",
+    tone: "#94A3B8",
+    units: "5 units · 3 lectures",
+    topics: ["Kernel design", "Synchronization", "I/O subsystems"],
+    grading: [
+      ["Problem sets", 35],
+      ["Midterm", 25],
+      ["Final exam", 40],
+    ],
+  },
+]
+
+function SyllabiTab() {
+  return (
+    <div style={{ padding: "22px 32px 32px" }}>
+      <SourceBar source="UCSC Syllabus Repository · CSE department" updated="3 days ago" />
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {SYLLABI.map((sy) => (
+          <div
+            key={sy.term}
+            style={{
+              background: "#212B3D",
+              border: "1px solid #3B4A66",
+              borderRadius: 14,
+              padding: 18,
+              display: "grid",
+              gridTemplateColumns: "1.05fr 1.25fr 1fr",
+              gap: 20,
+              alignItems: "start",
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 6,
+                }}
+              >
+                <span style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF" }}>
+                  {sy.term}
+                </span>
+                <span
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 800,
+                    color: sy.tone,
+                    background: "rgba(59,74,102,0.5)",
+                    borderRadius: 999,
+                    padding: "3px 8px",
+                    textTransform: "uppercase",
+                    letterSpacing: 0.5,
+                  }}
+                >
+                  {sy.status}
+                </span>
+              </div>
+              <div style={{ fontSize: 11.5, color: "#CBD5E1" }}>{sy.prof}</div>
+              <div style={{ fontSize: 10.5, color: "#64748B", marginTop: 3 }}>
+                {sy.units}
+              </div>
+              <a
+                href="#"
+                onClick={(e) => e.preventDefault()}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  marginTop: 12,
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  color: "#38BDF8",
+                  textDecoration: "none",
+                }}
+              >
+                <Icon d={ICONS.download} size={12} stroke="#38BDF8" />
+                Download PDF
+              </a>
+            </div>
+
+            <div>
+              <div
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 800,
+                  letterSpacing: 0.7,
+                  textTransform: "uppercase",
+                  color: "#64748B",
+                  marginBottom: 9,
+                }}
+              >
+                Topics covered
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {sy.topics.map((t) => (
+                  <Chip key={t} text={t} color="#CBD5E1" />
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 800,
+                  letterSpacing: 0.7,
+                  textTransform: "uppercase",
+                  color: "#64748B",
+                  marginBottom: 9,
+                }}
+              >
+                Grading breakdown
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                {sy.grading.map((g) => (
+                  <div
+                    key={String(g[0])}
+                    style={{ display: "flex", alignItems: "center", gap: 9 }}
+                  >
+                    <span style={{ fontSize: 11, color: "#CBD5E1", flex: 1 }}>
+                      {g[0]}
+                    </span>
+                    <div
+                      style={{
+                        width: 70,
+                        height: 6,
+                        borderRadius: 999,
+                        background: "rgba(59,74,102,0.6)",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: Number(g[1]) + "%",
+                          height: "100%",
+                          background: "#38BDF8",
+                        }}
+                      />
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        color: "#E2E8F0",
+                        width: 30,
+                        textAlign: "right",
+                      }}
+                    >
+                      {g[1]}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const RELATED_GROUPS = [
+  {
+    heading: "Prerequisites you have cleared",
+    tone: "#34D399",
+    items: [
+      { code: "CSE 12", name: "Computer Systems & Assembly", meta: "Completed · A−" },
+      { code: "CSE 101", name: "Data Structures & Algorithms", meta: "Completed · B+" },
+    ],
+  },
+  {
+    heading: "Pairs well this quarter",
+    tone: "#38BDF8",
+    items: [
+      { code: "CSE 115A", name: "Software Engineering", meta: "Shared project workload · fits Tue/Thu" },
+      { code: "CSE 138", name: "Distributed Systems", meta: "Builds on concurrency unit" },
+    ],
+  },
+  {
+    heading: "Unlocks next",
+    tone: "#FBBF24",
+    items: [
+      { code: "CSE 150", name: "Computer Networks", meta: "Requires CSE 130" },
+      { code: "CSE 180", name: "Database Systems", meta: "Requires CSE 130" },
+      { code: "CSE 224", name: "Graduate Systems", meta: "Requires CSE 130 · grad track" },
+    ],
+  },
+]
+
+function RelatedTab() {
+  return (
+    <div style={{ padding: "22px 32px 32px" }}>
+      <SourceBar source="UCSC Course Catalog · degree requirement graph" updated="today, 6:00 AM" />
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(3, 1fr)",
+          gap: 12,
+        }}
+      >
+        {RELATED_GROUPS.map((g) => (
+          <div
+            key={g.heading}
+            style={{
+              background: "#212B3D",
+              border: "1px solid #3B4A66",
+              borderRadius: 14,
+              padding: 18,
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 14,
+              }}
+            >
+              <span
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: g.tone,
+                }}
+              />
+              <span style={{ fontSize: 12.5, fontWeight: 800, color: "#FFFFFF" }}>
+                {g.heading}
+              </span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+              {g.items.map((it) => (
+                <div
+                  key={it.code}
+                  style={{
+                    background: "rgba(59,74,102,0.3)",
+                    border: "1px solid rgba(59,74,102,0.8)",
+                    borderRadius: 10,
+                    padding: "11px 12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "baseline",
+                      gap: 8,
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 800,
+                        color: g.tone,
+                        fontFamily: "'JetBrains Mono', monospace",
+                      }}
+                    >
+                      {it.code}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        color: "#F1F5F9",
+                      }}
+                    >
+                      {it.name}
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 10.5,
+                      color: "#94A3B8",
+                      marginTop: 4,
+                    }}
+                  >
+                    {it.meta}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function InsightTabContent({ tab }: { tab: string }) {
+  if (tab === "Sections") return <SectionsTab />
+  if (tab === "Insights") return <InsightsTab />
+  if (tab === "Professors") return <ProfessorsTab />
+  if (tab === "Syllabi") return <SyllabiTab />
+  if (tab === "Related") return <RelatedTab />
+  return null
+}
+
 function CourseInsightsPage({
   navigateTo,
 }: {
@@ -3554,7 +5454,7 @@ function CourseInsightsPage({
   const [selectedLecture, setSelectedLecture] = useState<string | null>(null)
   const [added, setAdded] = useState(false)
 
-  // Tabs other than Overview show the data empty state (Page 5)
+  // Overview renders inline below; every other tab renders via InsightTabContent
   const showEmptyState = activeTab !== "Overview"
 
   const handleTabChange = (tab: string) => setActiveTab(tab)
@@ -3562,8 +5462,11 @@ function CourseInsightsPage({
   return (
     <div
       style={{
-        width: "calc(1512px - 260px)",
-        height: 982,
+        flex: 1,
+        minWidth: 0,
+        maxWidth: "100%",
+        height: "100%",
+        overflowX: "hidden",
         display: "flex",
         flexDirection: "column",
       }}
@@ -3788,157 +5691,18 @@ function CourseInsightsPage({
       <InsightTabBar active={activeTab} setActive={handleTabChange} />
 
       {/* Body — scrollable area */}
-      <div style={{ flex: 1, overflow: "auto", minHeight: 0 }}>
+      <div
+        style={{
+          flex: 1,
+          overflow: "auto",
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div style={{ flex: "1 0 auto" }}>
         {showEmptyState ? (
-          /* ── Page 5: Data Empty State ── */
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 20,
-              padding: "56px 32px",
-              minHeight: "100%",
-            }}
-          >
-            {/* Pulsing signal icon */}
-            <div
-              style={{
-                position: "relative",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  width: 80,
-                  height: 80,
-                  borderRadius: "50%",
-                  border: "1.5px solid rgba(56,189,248,0.2)",
-                  animation: "pulse 2s ease-out infinite",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  width: 110,
-                  height: 110,
-                  borderRadius: "50%",
-                  border: "1px solid rgba(56,189,248,0.1)",
-                  animation: "pulse 2s ease-out 0.5s infinite",
-                }}
-              />
-              <div
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: "50%",
-                  background: "rgba(56,189,248,0.08)",
-                  border: "1px solid rgba(56,189,248,0.25)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <svg
-                  width={26}
-                  height={26}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth={1.75}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12.55a11 11 0 0114.08 0 M1.42 9a16 16 0 0121.16 0 M8.53 16.11a6 6 0 016.95 0 M12 20h.01" />
-                </svg>
-              </div>
-            </div>
-
-            <div style={{ textAlign: "center", maxWidth: 420 }}>
-              <div
-                style={{
-                  fontSize: 20,
-                  fontWeight: 800,
-                  color: "#FFFFFF",
-                  letterSpacing: -0.4,
-                  marginBottom: 10,
-                }}
-              >
-                Live data is not connected
-              </div>
-              <p
-                style={{
-                  fontSize: 14,
-                  color: "#94A3B8",
-                  lineHeight: 1.7,
-                  margin: "0 0 20px",
-                }}
-              >
-                A production version would read times, locations, capacity, and
-                instructor data from official UCSC systems.
-              </p>
-              <button
-                onClick={() => setActiveTab("Overview")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  cursor: "pointer",
-                  padding: 0,
-                  color: "#38BDF8",
-                  fontSize: 14,
-                  fontWeight: 600,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 5,
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                }}
-              >
-                <Icon d="M19 12H5 M12 5l-7 7 7 7" size={14} stroke="#38BDF8" />{" "}
-                Return to overview
-              </button>
-            </div>
-
-            {/* Decorative skeleton */}
-            <div
-              style={{
-                width: "100%",
-                maxWidth: 560,
-                height: 120,
-                borderRadius: 14,
-                background: "#212B3D",
-                border: "1px solid #3B4A66",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                opacity: 0.4,
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                  width: "85%",
-                }}
-              >
-                {[80, 60, 45].map((w, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      height: 8,
-                      borderRadius: 999,
-                      background: "#3B4A66",
-                      width: `${w}%`,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <InsightTabContent tab={activeTab} />
         ) : (
           /* ── Page 4: Overview content ── */
           <div style={{ padding: "26px 32px 32px" }}>
@@ -4401,7 +6165,9 @@ function CourseInsightsPage({
           </div>
         )}
 
-        {/* CTA lives inside the scroll area — always below all content */}
+        </div>
+
+        {/* CTA — pinned to the bottom of the scroll area on short tabs */}
         <div
           style={{
             background: "#0F2942",
@@ -6918,6 +8684,9 @@ function ReviewPlanPage({ navigateTo }: { navigateTo: (p: string) => void }) {
                 </span>
                 {item.link && (
                   <button
+                    onClick={() =>
+                      window.open(CALENDLY_URL, "_blank", "noopener")
+                    }
                     style={{
                       background: "none",
                       border: "none",
@@ -7439,10 +9208,2529 @@ function AssistantDrawer({ onClose }: { onClose: () => void }) {
   )
 }
 
+// ─── AUTH + ONBOARDING ────────────────────────────────────────────────────────
+
+const ONB_STEPS = [
+  "Official record",
+  "Academic path",
+  "Commute",
+  "Health & access",
+  "Review",
+]
+
+const MAJORS = [
+  "Computer Science B.S.",
+  "Computer Engineering B.S.",
+  "Technology & Information Management B.S.",
+  "Cognitive Science B.S.",
+  "Applied Mathematics B.S.",
+]
+const MINORS = [
+  "None",
+  "Technology & Information Management",
+  "Statistics",
+  "Applied Mathematics",
+  "Art & Design: Games and Playable Media",
+]
+const CAREER_TRACKS = [
+  "Software Engineering",
+  "Systems & Infrastructure",
+  "Product / UX",
+  "Data & ML",
+  "Game Development",
+  "Grad school",
+]
+const HEALTH_TAGS = [
+  "Chronic fatigue",
+  "Migraines",
+  "Medication schedule",
+  "Mobility",
+  "Mental health",
+  "Chronic pain",
+]
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+const EARLIEST = ["8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM"]
+// Who's signed in. AuthPage writes this; the sidebar, header, and greeting read it.
+let CURRENT_USER = { first: "Maya", last: "Rivera" }
+
+function userName() {
+  return `${CURRENT_USER.first} ${CURRENT_USER.last}`.trim()
+}
+function userFirst() {
+  return CURRENT_USER.first || "there"
+}
+function userInitials() {
+  const a = CURRENT_USER.first.charAt(0)
+  const b = CURRENT_USER.last.charAt(0)
+  return (a + b).toUpperCase() || "?"
+}
+
+function SlugpathMark({ size = 34 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      role="img"
+      aria-label="Slugpath"
+      style={{ flexShrink: 0 }}
+    >
+      <defs>
+        <linearGradient
+          id="sp-arc-auth"
+          x1="8"
+          y1="52"
+          x2="56"
+          y2="12"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#10B981" />
+          <stop offset="0.55" stopColor="#06B6D4" />
+          <stop offset="1" stopColor="#F59E0B" />
+        </linearGradient>
+        <linearGradient
+          id="sp-path-auth"
+          x1="10"
+          y1="14"
+          x2="54"
+          y2="54"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" stopColor="#06B6D4" />
+          <stop offset="1" stopColor="#10B981" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M45.5 13.5c-8.4-4.3-17.6-1.4-20.6 5.6-2.6 6 .6 11.4 7.4 13.6 7.4 2.4 10.9 7.4 8.4 13.6-3 7.4-13 10.4-21.7 6"
+        stroke="url(#sp-arc-auth)"
+        strokeWidth={5.5}
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 21h9.5M40.5 43H50"
+        stroke="url(#sp-path-auth)"
+        strokeWidth={3.4}
+        strokeLinecap="round"
+        opacity={0.85}
+      />
+      <circle cx="12.5" cy="21" r="4" fill="#06B6D4" />
+      <circle cx="51.5" cy="43" r="4" fill="#F59E0B" />
+      <circle cx="32" cy="32" r="3" fill="#10B981" />
+      <path
+        d="M45.5 13.5c1.8-3.2 4.4-4.6 7.5-4.2"
+        stroke="#34D399"
+        strokeWidth={3.4}
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function Wordmark({ size = 20 }: { size?: number }) {
+  return (
+    <span
+      style={{
+        fontWeight: 800,
+        fontSize: size,
+        letterSpacing: -0.5,
+        color: "#FFFFFF",
+      }}
+    >
+      Slug
+      <span
+        style={{
+          background: "linear-gradient(90deg, #34D399, #22D3EE 52%, #FBBF24)",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          color: "transparent",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
+        path
+      </span>
+    </span>
+  )
+}
+
+function StarField({ count = 40 }: { count?: number }) {
+  return (
+    <>
+      {[...Array(count)].map((_, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: `${3 + ((i * 37) % 92)}%`,
+            top: `${4 + ((i * 23) % 90)}%`,
+            width: i % 6 === 0 ? 3 : 1.5,
+            height: i % 6 === 0 ? 3 : 1.5,
+            borderRadius: "50%",
+            background: `rgba(255,255,255,${i % 3 === 0 ? 0.4 : 0.15})`,
+            pointerEvents: "none",
+          }}
+        />
+      ))}
+    </>
+  )
+}
+
+function AuthField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  hint,
+  suffix,
+  invalid,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  type?: string
+  hint?: string
+  suffix?: string
+  invalid?: boolean
+}) {
+  const [focus, setFocus] = useState(false)
+  const bc = invalid ? "#F87171" : focus ? "#38BDF8" : "#3B4A66"
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+      <label
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: 0.6,
+          textTransform: "uppercase",
+          color: "#94A3B8",
+        }}
+      >
+        {label}
+      </label>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          background: "rgba(59,74,102,0.28)",
+          border: `1px solid ${bc}`,
+          borderRadius: 10,
+          padding: "12px 14px",
+          boxShadow: focus ? "0 0 0 3px rgba(56,189,248,0.12)" : "none",
+          transition: "all 0.15s",
+        }}
+      >
+        <input
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setFocus(true)}
+          onBlur={() => setFocus(false)}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            background: "none",
+            border: "none",
+            outline: "none",
+            fontSize: 14,
+            color: "#FFFFFF",
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+          }}
+        />
+        {suffix ? (
+          <span
+            style={{
+              fontSize: 13,
+              color: "#64748B",
+              fontFamily: "JetBrains Mono",
+              flexShrink: 0,
+            }}
+          >
+            {suffix}
+          </span>
+        ) : null}
+      </div>
+      {hint ? (
+        <span
+          style={{
+            fontSize: 11.5,
+            color: invalid ? "#F87171" : "#64748B",
+            lineHeight: 1.5,
+          }}
+        >
+          {hint}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
+function FilterChip({
+  label,
+  on,
+  onClick,
+}: {
+  label: string
+  on: boolean
+  onClick: () => void
+}) {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 7,
+        background: on ? "rgba(56,189,248,0.12)" : "rgba(59,74,102,0.28)",
+        border: `1px solid ${
+          on ? "#38BDF8" : hov ? "rgba(56,189,248,0.4)" : "#3B4A66"
+        }`,
+        borderRadius: 999,
+        padding: "9px 15px",
+        color: on ? "#7DD3FA" : "#CBD5E1",
+        fontSize: 13,
+        fontWeight: on ? 700 : 500,
+        cursor: "pointer",
+        transition: "all 0.15s",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+      }}
+    >
+      {on ? (
+        <Icon d={ICONS.check} size={12} stroke="#38BDF8" strokeWidth={3} />
+      ) : null}
+      {label}
+    </button>
+  )
+}
+
+function AuthSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: string[]
+  onChange: (v: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 7,
+        position: "relative",
+        flex: 1,
+        minWidth: 0,
+      }}
+    >
+      <label
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: 0.6,
+          textTransform: "uppercase",
+          color: "#94A3B8",
+        }}
+      >
+        {label}
+      </label>
+      <div
+        onClick={() => setOpen((o) => !o)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 10,
+          background: "rgba(59,74,102,0.28)",
+          border: `1px solid ${open ? "#38BDF8" : "#3B4A66"}`,
+          borderRadius: open ? "10px 10px 0 0" : 10,
+          padding: "12px 14px",
+          cursor: "pointer",
+          transition: "all 0.15s",
+        }}
+      >
+        <span
+          style={{
+            fontSize: 14,
+            color: "#F1F5F9",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {value}
+        </span>
+        <span
+          style={{
+            display: "flex",
+            transform: open ? "rotate(180deg)" : "rotate(0deg)",
+            transition: "transform 0.15s",
+          }}
+        >
+          <Icon
+            d={ICONS.chevronDown}
+            size={14}
+            stroke={open ? "#38BDF8" : "#64748B"}
+          />
+        </span>
+      </div>
+      {open ? (
+        <div
+          style={{
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            right: 0,
+            zIndex: 60,
+            background: "#1A2638",
+            border: "1px solid #38BDF8",
+            borderTop: "none",
+            borderRadius: "0 0 10px 10px",
+            overflow: "hidden",
+            maxHeight: 210,
+            overflowY: "auto",
+          }}
+        >
+          {options.map((o) => (
+            <DropdownItem
+              key={o}
+              label={o}
+              selected={o === value}
+              onClick={() => {
+                onChange(o)
+                setOpen(false)
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function PillButton({
+  label,
+  onClick,
+  variant = "primary",
+  icon,
+  disabled,
+}: {
+  label: string
+  onClick?: () => void
+  variant?: "primary" | "ghost"
+  icon?: string
+  disabled?: boolean
+}) {
+  const [hov, setHov] = useState(false)
+  const primary = variant === "primary"
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        background: primary
+          ? disabled
+            ? "rgba(251,191,36,0.25)"
+            : "#FBBF24"
+          : hov
+            ? "rgba(59,74,102,0.6)"
+            : "rgba(59,74,102,0.35)",
+        color: primary ? "#0B1320" : "#E2E8F0",
+        border: primary ? "none" : "1px solid rgba(255,255,255,0.12)",
+        borderRadius: 999,
+        padding: "13px 26px",
+        fontSize: 13.5,
+        fontWeight: primary ? 800 : 600,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.55 : 1,
+        boxShadow:
+          primary && !disabled
+            ? hov
+              ? "0 6px 24px rgba(251,191,36,0.5)"
+              : "0 4px 18px rgba(251,191,36,0.35)"
+            : "none",
+        transition: "all 0.15s",
+        whiteSpace: "nowrap",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+      }}
+    >
+      {icon ? (
+        <Icon
+          d={ICONS[icon as keyof typeof ICONS]}
+          size={15}
+          stroke={primary ? "#0B1320" : "#CBD5E1"}
+          strokeWidth={2.2}
+        />
+      ) : null}
+      {label}
+    </button>
+  )
+}
+
+// Breadcrumb-style stepper: you can go back, never skip ahead.
+function Stepper({
+  step,
+  onJump,
+}: {
+  step: number
+  onJump: (i: number) => void
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        flexWrap: "wrap",
+        marginBottom: 26,
+      }}
+    >
+      {ONB_STEPS.map((s, i) => {
+        const done = i < step
+        const active = i === step
+        return (
+          <span
+            key={s}
+            style={{ display: "flex", alignItems: "center", gap: 6 }}
+          >
+            {i > 0 ? (
+              <Icon d={ICONS.chevronRight} size={12} stroke="#3B4A66" />
+            ) : null}
+            <span
+              onClick={() => (done ? onJump(i) : undefined)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "6px 12px",
+                borderRadius: 999,
+                background: active
+                  ? "rgba(56,189,248,0.12)"
+                  : done
+                    ? "rgba(0,230,118,0.07)"
+                    : "transparent",
+                border: `1px solid ${
+                  active
+                    ? "rgba(56,189,248,0.4)"
+                    : done
+                      ? "rgba(0,230,118,0.2)"
+                      : "transparent"
+                }`,
+                cursor: done ? "pointer" : "default",
+                transition: "all 0.15s",
+              }}
+            >
+              <span
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: "50%",
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  background: done
+                    ? "rgba(0,230,118,0.15)"
+                    : active
+                      ? "#38BDF8"
+                      : "rgba(59,74,102,0.6)",
+                  color: active ? "#0B1320" : "#94A3B8",
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  fontFamily: "JetBrains Mono",
+                }}
+              >
+                {done ? (
+                  <Icon
+                    d={ICONS.check}
+                    size={10}
+                    stroke="#00E676"
+                    strokeWidth={3}
+                  />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              <span
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: active ? 700 : 500,
+                  color: active ? "#F1F5F9" : done ? "#94A3B8" : "#64748B",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {s}
+              </span>
+            </span>
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+function RecordRow({
+  label,
+  detail,
+  source,
+}: {
+  label: string
+  detail: string
+  source: string
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "12px 14px",
+        background: "rgba(59,74,102,0.22)",
+        border: "1px solid rgba(59,74,102,0.8)",
+        borderRadius: 10,
+      }}
+    >
+      <div
+        style={{
+          width: 26,
+          height: 26,
+          borderRadius: 7,
+          flexShrink: 0,
+          background: "rgba(0,230,118,0.1)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Icon d={ICONS.check} size={12} stroke="#00E676" strokeWidth={2.5} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF" }}>
+          {label}
+        </div>
+        <div style={{ fontSize: 11.5, color: "#94A3B8", marginTop: 2 }}>
+          {detail}
+        </div>
+      </div>
+      <span
+        style={{
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: 0.4,
+          color: "#6EE7B7",
+          background: "rgba(5,150,105,0.14)",
+          border: "1px solid rgba(34,197,94,0.2)",
+          borderRadius: 999,
+          padding: "3px 9px",
+          flexShrink: 0,
+        }}
+      >
+        {source}
+      </span>
+    </div>
+  )
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: 14,
+        padding: "11px 4px",
+        borderBottom: "1px solid rgba(59,74,102,0.35)",
+      }}
+    >
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: 0.5,
+          textTransform: "uppercase",
+          color: "#64748B",
+          flex: "0 0 150px",
+          paddingTop: 2,
+        }}
+      >
+        {label}
+      </span>
+      <span
+        style={{
+          fontSize: 13,
+          color: "#E2E8F0",
+          lineHeight: 1.55,
+          flex: 1,
+        }}
+      >
+        {value}
+      </span>
+    </div>
+  )
+}
+
+const DEMO_CODE = "486201"
+
+function TwoFactorPanel({
+  email,
+  mode,
+  onBack,
+  onVerified,
+}: {
+  email: string
+  mode: "create" | "signin"
+  onBack: () => void
+  onVerified: () => void
+}) {
+  const [digits, setDigits] = useState(["", "", "", "", "", ""])
+  const [error, setError] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [sent, setSent] = useState(false)
+
+  const code = digits.join("")
+  const full = code.length === 6
+
+  const setAt = (i: number, v: string) => {
+    const clean = v.replace(/[^0-9]/g, "").slice(-1)
+    const next = digits.slice()
+    next[i] = clean
+    setDigits(next)
+    setError(false)
+  }
+
+  const check = () => {
+    if (code === DEMO_CODE) onVerified()
+    else setError(true)
+  }
+
+  return (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "48px 64px",
+      }}
+    >
+      <div style={{ width: "100%", maxWidth: 430 }}>
+        <button
+          onClick={onBack}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            color: "#94A3B8",
+            fontSize: 12,
+            padding: 0,
+            marginBottom: 22,
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+          }}
+        >
+          <span style={{ display: "flex", transform: "scaleX(-1)" }}>
+            <Icon d={ICONS.arrowRight} size={13} stroke="#94A3B8" />
+          </span>
+          Back
+        </button>
+
+        <div
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            background: "rgba(56,189,248,0.12)",
+            border: "1px solid rgba(56,189,248,0.3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 18,
+          }}
+        >
+          <Icon d={ICONS.shield} size={20} stroke="#38BDF8" />
+        </div>
+
+        <div
+          style={{
+            fontSize: 24,
+            fontWeight: 800,
+            color: "#FFFFFF",
+            letterSpacing: -0.6,
+          }}
+        >
+          Confirm it is you
+        </div>
+        <div
+          style={{
+            fontSize: 12.5,
+            color: "#94A3B8",
+            marginTop: 8,
+            lineHeight: 1.6,
+          }}
+        >
+          We sent a 6-digit code to{" "}
+          <span style={{ color: "#E2E8F0", fontWeight: 600 }}>
+            {email || "your UCSC email"}
+          </span>
+          . Slugpath reads your official record, so every sign-in is verified
+          twice.
+        </div>
+
+        <div style={{ display: "flex", gap: 8, marginTop: 26, maxWidth: 372 }}>
+          {digits.map((d, i) => (
+            <input
+              key={i}
+              value={d}
+              inputMode="numeric"
+              maxLength={1}
+              onChange={(e) => {
+                setAt(i, e.target.value)
+                const el = e.target as HTMLInputElement
+                if (e.target.value && el.nextElementSibling)
+                  (el.nextElementSibling as HTMLInputElement).focus()
+              }}
+              onKeyDown={(e) => {
+                const el = e.currentTarget
+                if (e.key === "Backspace" && !el.value && el.previousElementSibling)
+                  (el.previousElementSibling as HTMLInputElement).focus()
+              }}
+              size={1}
+              style={{
+                width: 52,
+                minWidth: 0,
+                flex: "0 0 52px",
+                height: 56,
+                padding: 0,
+                boxSizing: "border-box",
+                textAlign: "center",
+                fontSize: 22,
+                fontWeight: 800,
+                color: "#FFFFFF",
+                background: "rgba(59,74,102,0.35)",
+                border: error
+                  ? "1px solid #F87171"
+                  : d
+                    ? "1px solid #38BDF8"
+                    : "1px solid #3B4A66",
+                borderRadius: 11,
+                outline: "none",
+                fontFamily: "'JetBrains Mono', monospace",
+                transition: "border-color 0.15s",
+              }}
+            />
+          ))}
+        </div>
+
+        {error && (
+          <div style={{ fontSize: 11.5, color: "#F87171", marginTop: 10 }}>
+            That code did not match. Check your email and try again.
+          </div>
+        )}
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 9,
+            marginTop: 18,
+            cursor: "pointer",
+          }}
+          onClick={() => setRemember(!remember)}
+        >
+          <span
+            style={{
+              width: 17,
+              height: 17,
+              borderRadius: 5,
+              flexShrink: 0,
+              border: remember ? "1px solid #38BDF8" : "1px solid #3B4A66",
+              background: remember ? "#38BDF8" : "transparent",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {remember && (
+              <Icon d={ICONS.check} size={11} stroke="#0B0F17" strokeWidth={3} />
+            )}
+          </span>
+          <span style={{ fontSize: 11.5, color: "#CBD5E1" }}>
+            Trust this device for 30 days
+          </span>
+        </div>
+
+        <button
+          onClick={check}
+          disabled={!full}
+          style={{
+            width: "100%",
+            marginTop: 22,
+            padding: "13px 20px",
+            borderRadius: 11,
+            border: "none",
+            cursor: full ? "pointer" : "not-allowed",
+            background: full ? "#38BDF8" : "rgba(59,74,102,0.6)",
+            color: full ? "#04121C" : "#64748B",
+            fontSize: 13.5,
+            fontWeight: 800,
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+          }}
+        >
+          {mode === "create" ? "Verify and continue" : "Verify and sign in"}
+        </button>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: 16,
+          }}
+        >
+          <button
+            onClick={() => setSent(true)}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              color: "#38BDF8",
+              fontSize: 11.5,
+              fontWeight: 700,
+              padding: 0,
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
+          >
+            {sent ? "Code resent" : "Resend code"}
+          </button>
+          <button
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              color: "#94A3B8",
+              fontSize: 11.5,
+              padding: 0,
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
+          >
+            Use a backup code
+          </button>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 9,
+            marginTop: 24,
+            padding: "12px 14px",
+            background: "rgba(251,191,36,0.06)",
+            border: "1px solid rgba(251,191,36,0.2)",
+            borderRadius: 10,
+          }}
+        >
+          <Icon d={ICONS.sparkle} size={14} stroke="#FBBF24" />
+          <span style={{ fontSize: 11.5, color: "#94A3B8", lineHeight: 1.5 }}>
+            Prototype: use code{" "}
+            <span
+              style={{
+                color: "#FBBF24",
+                fontWeight: 700,
+                fontFamily: "'JetBrains Mono', monospace",
+              }}
+            >
+              486 201
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function AuthPage({ onComplete }: { onComplete: () => void }) {
+  const [phase, setPhase] = useState<"signup" | "verify" | "onboarding">(
+    "signup",
+  )
+  const [mode, setMode] = useState<"create" | "signin">("create")
+  const [step, setStep] = useState(0)
+
+  const [first, setFirst] = useState("")
+  const [last, setLast] = useState("")
+  const [email, setEmail] = useState("")
+  const [pw, setPw] = useState("")
+  const [touched, setTouched] = useState(false)
+
+  const [studentId, setStudentId] = useState("")
+  const [linkState, setLinkState] = useState<"idle" | "linking" | "linked">(
+    "idle",
+  )
+
+  const [major, setMajor] = useState(MAJORS[0])
+  const [minor, setMinor] = useState(MINORS[1])
+  const [tracks, setTracks] = useState<string[]>(["Software Engineering"])
+
+  const [commuteDays, setCommuteDays] = useState<string[]>([
+    "Mon",
+    "Wed",
+    "Fri",
+  ])
+  const [earliest, setEarliest] = useState("10:00 AM")
+  const [commuteMins, setCommuteMins] = useState("55")
+
+  const [health, setHealth] = useState<string[]>([])
+  const [accommodations, setAccommodations] = useState("")
+
+  const emailOk = /@ucsc\.edu\s*$/i.test(email.trim())
+    const namesOk = first.trim().length > 0 && last.trim().length > 0
+  const canSubmit =
+    emailOk && pw.length >= 8 && (mode === "signin" || namesOk)
+
+  const submit = () => {
+    if (first.trim() || last.trim())
+      CURRENT_USER = { first: first.trim(), last: last.trim() }
+    setPhase("verify")
+  }
+
+  const afterVerify = () => {
+    if (mode === "create") setPhase("onboarding")
+    else onComplete()
+  }
+
+  const toggle = (
+    list: string[],
+    set: (v: string[]) => void,
+    value: string,
+  ) => {
+    set(
+      list.includes(value) ? list.filter((v) => v !== value) : [...list, value],
+    )
+  }
+
+  const linkRecord = () => {
+    setLinkState("linking")
+    setTimeout(() => setLinkState("linked"), 1400)
+  }
+
+  const next = () => {
+    if (step < ONB_STEPS.length - 1) setStep(step + 1)
+    else onComplete()
+  }
+
+  return (
+    <div
+      style={{
+        width: 1512,
+        height: 982,
+        display: "flex",
+        background: "#121824",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        color: "#FFFFFF",
+        overflow: "hidden",
+      }}
+    >
+      {/* ── Left brand panel ── */}
+      <div
+        style={{
+          width: 470,
+          flexShrink: 0,
+          position: "relative",
+          overflow: "hidden",
+          background:
+            "linear-gradient(160deg, #026AA7 0%, #01507F 42%, #0B1D30 100%)",
+          borderRight: "1px solid rgba(59,74,102,0.5)",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "42px 40px",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: -60,
+            top: -60,
+            width: 300,
+            height: 300,
+            borderRadius: "50%",
+            background: "rgba(56,189,248,0.2)",
+            filter: "blur(70px)",
+            pointerEvents: "none",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            right: -70,
+            bottom: 60,
+            width: 240,
+            height: 240,
+            borderRadius: "50%",
+            background: "rgba(16,185,129,0.16)",
+            filter: "blur(60px)",
+            pointerEvents: "none",
+          }}
+        />
+        <StarField count={44} />
+
+        <div
+          style={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: 11,
+          }}
+        >
+          <SlugpathMark size={36} />
+          <Wordmark size={21} />
+        </div>
+
+        <div style={{ position: "relative" }}>
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: 1,
+              textTransform: "uppercase",
+              color: "rgba(255,255,255,0.6)",
+              marginBottom: 14,
+            }}
+          >
+            Academic planning, in one place
+          </div>
+          <div
+            style={{
+              fontSize: 33,
+              fontWeight: 800,
+              letterSpacing: -1,
+              lineHeight: 1.2,
+              marginBottom: 16,
+            }}
+          >
+            Plan a schedule
+            <br />
+            that fits your life.
+          </div>
+          <p
+            style={{
+              fontSize: 14,
+              color: "rgba(255,255,255,0.78)",
+              lineHeight: 1.7,
+              margin: 0,
+              maxWidth: 330,
+            }}
+          >
+            Slugpath reads your official record, then builds plans around your
+            commute, your health, and where you want to end up.
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              marginTop: 30,
+            }}
+          >
+            {[
+              {
+                icon: "shield",
+                text: "Official-first: catalog and transcript data",
+              },
+              { icon: "clock", text: "Respects your earliest-class limit" },
+              { icon: "backup", text: "Backup plans before enrollment opens" },
+            ].map((f) => (
+              <div
+                key={f.text}
+                style={{ display: "flex", alignItems: "center", gap: 11 }}
+              >
+                <div
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 8,
+                    background: "rgba(255,255,255,0.1)",
+                    border: "1px solid rgba(255,255,255,0.14)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon
+                    d={ICONS[f.icon as keyof typeof ICONS]}
+                    size={14}
+                    stroke="#FFFFFF"
+                  />
+                </div>
+                <span
+                  style={{
+                    fontSize: 12.5,
+                    color: "rgba(255,255,255,0.85)",
+                    fontWeight: 500,
+                  }}
+                >
+                  {f.text}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          style={{
+            position: "relative",
+            fontSize: 11.5,
+            color: "rgba(255,255,255,0.5)",
+          }}
+        >
+          Student project · Not affiliated with UC Santa Cruz
+        </div>
+      </div>
+
+      {/* ── Right pane ── */}
+      <div
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "auto",
+          padding: "0 0 40px",
+        }}
+      >
+        {phase === "verify" ? (
+          <TwoFactorPanel
+            email={email}
+            mode={mode}
+            onBack={() => setPhase("signup")}
+            onVerified={afterVerify}
+          />
+        ) : phase === "signup" ? (
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "48px 64px",
+            }}
+          >
+            <div style={{ width: "100%", maxWidth: 430 }}>
+              <div
+                style={{
+                  display: "flex",
+                  gap: 4,
+                  padding: 4,
+                  background: "rgba(59,74,102,0.28)",
+                  border: "1px solid #3B4A66",
+                  borderRadius: 11,
+                  marginBottom: 28,
+                }}
+              >
+                {(["create", "signin"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMode(m)}
+                    style={{
+                      flex: 1,
+                      background: mode === m ? "#1E3A52" : "transparent",
+                      border: `1px solid ${
+                        mode === m ? "rgba(56,189,248,0.4)" : "transparent"
+                      }`,
+                      borderRadius: 8,
+                      padding: "10px 12px",
+                      color: mode === m ? "#38BDF8" : "#94A3B8",
+                      fontSize: 13,
+                      fontWeight: mode === m ? 700 : 500,
+                      cursor: "pointer",
+                      transition: "all 0.15s",
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    }}
+                  >
+                    {m === "create" ? "Create account" : "Sign in"}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                style={{
+                  fontSize: 27,
+                  fontWeight: 800,
+                  letterSpacing: -0.7,
+                  marginBottom: 8,
+                }}
+              >
+                {mode === "create" ? "Start your plan" : "Welcome back"}
+              </div>
+              <p
+                style={{
+                  fontSize: 13.5,
+                  color: "#94A3B8",
+                  lineHeight: 1.65,
+                  margin: "0 0 26px",
+                }}
+              >
+                {mode === "create"
+                  ? "Use your UCSC email so Slugpath can match you to your official academic record."
+                  : "Sign in with the UCSC email you used to set up Slugpath."}
+              </p>
+
+             <div
+                style={{ display: "flex", flexDirection: "column", gap: 18 }}
+              >
+ <div style={{ display: "flex", gap: 14 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <AuthField
+                      label="First name"
+                      value={first}
+                      onChange={setFirst}
+                      placeholder="Maya"
+                    />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <AuthField
+                      label="Last name"
+                      value={last}
+                      onChange={setLast}
+                      placeholder="Rivera"
+                    />
+                  </div>
+                </div>
+                <AuthField
+                  label="UCSC school email"
+                  value={email}
+                  onChange={(v) => {
+                    setEmail(v)
+                    setTouched(true)
+                  }}
+                  placeholder="mrivera@ucsc.edu"
+                  type="email"
+                  invalid={touched && email.length > 0 && !emailOk}
+                  hint={
+                    touched && email.length > 0 && !emailOk
+                      ? "Must be a @ucsc.edu address."
+                      : "Only @ucsc.edu addresses can link a student record."
+                  }
+                />
+                <AuthField
+                  label="Password"
+                  value={pw}
+                  onChange={setPw}
+                  placeholder="At least 8 characters"
+                  type="password"
+                  hint={mode === "create" ? "At least 8 characters." : undefined}
+                />
+              </div>
+
+              <div style={{ marginTop: 26 }}>
+                <PillButton
+                  label={mode === "create" ? "Create account" : "Sign in"}
+                  icon="arrowRight"
+                  disabled={!canSubmit}
+                   onClick={submit}
+                />
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 9,
+                  marginTop: 24,
+                  padding: "12px 14px",
+                  background: "rgba(56,189,248,0.05)",
+                  border: "1px solid rgba(56,189,248,0.14)",
+                  borderRadius: 10,
+                }}
+              >
+                <Icon d={ICONS.shield} size={15} stroke="#38BDF8" />
+                <span
+                  style={{ fontSize: 11.5, color: "#94A3B8", lineHeight: 1.55 }}
+                >
+                  Health and accommodation details stay private to your account
+                  and are never shared with instructors.
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div style={{ padding: "40px 64px 0", maxWidth: 760 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: 1,
+                textTransform: "uppercase",
+                color: "#38BDF8",
+                marginBottom: 10,
+              }}
+            >
+              First-time setup · {step + 1} of {ONB_STEPS.length}
+            </div>
+            <div
+              style={{
+                fontSize: 26,
+                fontWeight: 800,
+                letterSpacing: -0.7,
+                marginBottom: 22,
+              }}
+            >
+              {step === 0
+                ? "Connect your official record"
+                : step === 1
+                  ? "Your academic path"
+                  : step === 2
+                    ? "How you get to campus"
+                    : step === 3
+                      ? "Health & accessibility"
+                      : "Review your setup"}
+            </div>
+
+            <Stepper step={step} onJump={setStep} />
+
+            {step === 0 ? (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 18 }}
+              >
+                <p
+                  style={{
+                    fontSize: 13.5,
+                    color: "#94A3B8",
+                    lineHeight: 1.7,
+                    margin: 0,
+                  }}
+                >
+                  Slugpath uses your student ID to pull your transcript, AP and
+                  transfer credit, and placement results — so your plan starts
+                  from what you've actually completed.
+                </p>
+
+                <div
+                  style={{
+                    background: "#212B3D",
+                    border: "1px solid #3B4A66",
+                    borderRadius: 14,
+                    padding: "22px 24px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 16,
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", gap: 14, alignItems: "flex-end" }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <AuthField
+                        label="Student ID"
+                        value={studentId}
+                        onChange={(v) => {
+                          setStudentId(v.replace(/\D/g, "").slice(0, 7))
+                          setLinkState("idle")
+                        }}
+                        placeholder="1234567"
+                        suffix={`${studentId.length}/7`}
+                      />
+                    </div>
+                    <PillButton
+                      label={
+                        linkState === "linked"
+                          ? "Record linked"
+                          : linkState === "linking"
+                            ? "Verifying…"
+                            : "Connect record"
+                      }
+                      icon={linkState === "linked" ? "check" : "shield"}
+                      variant={linkState === "linked" ? "ghost" : "primary"}
+                      disabled={studentId.length !== 7 || linkState !== "idle"}
+                      onClick={linkRecord}
+                    />
+                  </div>
+
+                  {linkState === "linking" ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 10,
+                        paddingTop: 4,
+                      }}
+                    >
+                      {[
+                        "Verifying ID with the Registrar",
+                        "Reading transcript",
+                        "Matching credit to requirements",
+                      ].map((l, i) => (
+                        <div
+                          key={l}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: "50%",
+                              background: "#38BDF8",
+                              opacity: 1 - i * 0.28,
+                            }}
+                          />
+                          <span style={{ fontSize: 12.5, color: "#94A3B8" }}>
+                            {l}…
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  {linkState === "linked" ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 9,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          letterSpacing: 0.6,
+                          textTransform: "uppercase",
+                          color: "#6EE7B7",
+                          marginBottom: 2,
+                        }}
+                      >
+                        4 records imported
+                      </div>
+                      <RecordRow
+                        label="Transcript"
+                        detail="91 of 180 units · 12 courses · GPA on file"
+                        source="Registrar"
+                      />
+                      <RecordRow
+                        label="AP & transfer credit"
+                        detail="Calculus BC → MATH 19A/B · Psychology → GE: SI"
+                        source="Registrar"
+                      />
+                      <RecordRow
+                        label="Placement results"
+                        detail="Mathematics placement: MATH 19A eligible"
+                        source="Registrar"
+                      />
+                      <RecordRow
+                        label="Enrollment status"
+                        detail="No holds · Appointment: Aug 5, 11:00 AM"
+                        source="MyUCSC"
+                      />
+                    </div>
+                  ) : null}
+
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 9,
+                      paddingTop: 4,
+                      borderTop: "1px solid rgba(59,74,102,0.5)",
+                    }}
+                  >
+                    <Icon d={ICONS.shield} size={14} stroke="#64748B" />
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        color: "#64748B",
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      Read-only access. Slugpath never enrolls you in a course
+                      or changes your record.
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={next}
+                  style={{
+                    alignSelf: "flex-start",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    color: "#38BDF8",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  }}
+                >
+                  Skip — I'll enter my courses manually
+                </button>
+              </div>
+            ) : null}
+
+            {step === 1 ? (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 24 }}
+              >
+                <div style={{ display: "flex", gap: 16 }}>
+                  <AuthSelect
+                    label="Major"
+                    value={major}
+                    options={MAJORS}
+                    onChange={setMajor}
+                  />
+                  <AuthSelect
+                    label="Minor"
+                    value={minor}
+                    options={MINORS}
+                    onChange={setMinor}
+                  />
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: 0.6,
+                      textTransform: "uppercase",
+                      color: "#94A3B8",
+                      marginBottom: 6,
+                    }}
+                  >
+                    Career relevance
+                  </div>
+                  <p
+                    style={{
+                      fontSize: 12.5,
+                      color: "#64748B",
+                      margin: "0 0 12px",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    Slugpath ranks electives by how well they support these.
+                    Pick as many as apply.
+                  </p>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+                    {CAREER_TRACKS.map((t) => (
+                      <FilterChip
+                        key={t}
+                        label={t}
+                        on={tracks.includes(t)}
+                        onClick={() => toggle(tracks, setTracks, t)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {step === 2 ? (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 24 }}
+              >
+                <div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: 0.6,
+                      textTransform: "uppercase",
+                      color: "#94A3B8",
+                      marginBottom: 12,
+                    }}
+                  >
+                    Days you can be on campus
+                  </div>
+                  <div style={{ display: "flex", gap: 9 }}>
+                    {DAYS.map((d) => (
+                      <FilterChip
+                        key={d}
+                        label={d}
+                        on={commuteDays.includes(d)}
+                        onClick={() => toggle(commuteDays, setCommuteDays, d)}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div
+                  style={{ display: "flex", gap: 16, alignItems: "flex-start" }}
+                >
+                  <AuthSelect
+                    label="Earliest class you can make"
+                    value={earliest}
+                    options={EARLIEST}
+                    onChange={setEarliest}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <AuthField
+                      label="One-way commute"
+                      value={commuteMins}
+                      onChange={(v) =>
+                        setCommuteMins(v.replace(/\D/g, "").slice(0, 3))
+                      }
+                      placeholder="55"
+                      suffix="min"
+                      hint="Used to flag back-to-back classes you can't physically reach."
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {step === 3 ? (
+              <div
+                style={{ display: "flex", flexDirection: "column", gap: 22 }}
+              >
+                <p
+                  style={{
+                    fontSize: 13.5,
+                    color: "#94A3B8",
+                    lineHeight: 1.7,
+                    margin: 0,
+                  }}
+                >
+                  Optional, and private. Slugpath uses this only to filter and
+                  flag schedules — nothing here is shared with instructors or
+                  advisors.
+                </p>
+                <div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: 0.6,
+                      textTransform: "uppercase",
+                      color: "#94A3B8",
+                      marginBottom: 12,
+                    }}
+                  >
+                    Anything that affects your schedule
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+                    {HEALTH_TAGS.map((h) => (
+                      <FilterChip
+                        key={h}
+                        label={h}
+                        on={health.includes(h)}
+                        onClick={() => toggle(health, setHealth, h)}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 7 }}
+                >
+                  <label
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: 0.6,
+                      textTransform: "uppercase",
+                      color: "#94A3B8",
+                    }}
+                  >
+                    Accommodations
+                  </label>
+                  <textarea
+                    value={accommodations}
+                    onChange={(e) => setAccommodations(e.target.value)}
+                    placeholder="e.g. Extended time on exams, note-taking support, seating near an exit, no back-to-back labs…"
+                    style={{
+                      minHeight: 104,
+                      resize: "vertical",
+                      background: "rgba(59,74,102,0.28)",
+                      border: "1px solid #3B4A66",
+                      borderRadius: 10,
+                      padding: "13px 14px",
+                      fontSize: 14,
+                      lineHeight: 1.65,
+                      color: "#FFFFFF",
+                      outline: "none",
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    }}
+                  />
+                  <span style={{ fontSize: 11.5, color: "#64748B" }}>
+                    Type anything — Slugpath keeps it on your profile so you
+                    don't re-explain it every quarter.
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            {step === 4 ? (
+              <div
+                style={{
+                  background: "#212B3D",
+                  border: "1px solid #3B4A66",
+                  borderRadius: 14,
+                  padding: "8px 24px 20px",
+                }}
+              >
+                <SummaryRow label="Name" value={userName()} />
+                <SummaryRow
+                  label="Account"
+                  value={email || "mrivera@ucsc.edu"}
+                />
+                <SummaryRow
+                  label="Official record"
+                  value={
+                    linkState === "linked"
+                      ? `Linked · ID ${studentId} · 91/180 units imported`
+                      : "Not linked — you'll add courses manually"
+                  }
+                />
+                <SummaryRow label="Major" value={major} />
+                <SummaryRow label="Minor" value={minor} />
+                <SummaryRow
+                  label="Career relevance"
+                  value={tracks.length ? tracks.join(" · ") : "Not set"}
+                />
+                <SummaryRow
+                  label="Commute"
+                  value={`${
+                    commuteDays.length ? commuteDays.join(", ") : "No days set"
+                  } · nothing before ${earliest} · ${
+                    commuteMins || "—"
+                  } min each way`}
+                />
+                <SummaryRow
+                  label="Health & access"
+                  value={
+                    health.length || accommodations
+                      ? [health.join(" · "), accommodations]
+                          .filter(Boolean)
+                          .join(" — ")
+                      : "None added"
+                  }
+                />
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 9,
+                    marginTop: 18,
+                    padding: "12px 14px",
+                    background: "rgba(0,230,118,0.05)",
+                    border: "1px solid rgba(0,230,118,0.16)",
+                    borderRadius: 10,
+                  }}
+                >
+                  <Icon
+                    d={ICONS.check}
+                    size={14}
+                    stroke="#00E676"
+                    strokeWidth={2.5}
+                  />
+                  <span style={{ fontSize: 12.5, color: "#CBD5E1" }}>
+                    You can change any of this later in Preferences.
+                  </span>
+                </div>
+              </div>
+            ) : null}
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                marginTop: 32,
+                paddingTop: 22,
+                borderTop: "1px solid rgba(59,74,102,0.5)",
+              }}
+            >
+              {step > 0 ? (
+                <PillButton
+                  label="Back"
+                  variant="ghost"
+                  onClick={() => setStep(step - 1)}
+                />
+              ) : null}
+              <div style={{ marginLeft: "auto" }}>
+                <PillButton
+                  label={
+                    step === ONB_STEPS.length - 1
+                      ? "Open my dashboard"
+                      : "Continue"
+                  }
+                  icon="arrowRight"
+                  onClick={next}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ─── Settings & Preferences ──────────────────────────────────────────────────
+
+function SettingsCard({
+  step,
+  title,
+  sub,
+  children,
+}: {
+  step: string
+  title: string
+  sub: string
+  children: any
+}) {
+  return (
+    <div
+      style={{
+        background: "#212B3D",
+        border: "1px solid #3B4A66",
+        borderRadius: 14,
+        padding: 20,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 16 }}>
+        <span
+          style={{
+            width: 26,
+            height: 26,
+            borderRadius: 8,
+            flexShrink: 0,
+            background: "rgba(56,189,248,0.12)",
+            border: "1px solid rgba(56,189,248,0.3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 11,
+            fontWeight: 800,
+            color: "#38BDF8",
+          }}
+        >
+          {step}
+        </span>
+        <span style={{ flex: 1 }}>
+          <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: "#FFFFFF" }}>
+            {title}
+          </span>
+          <span style={{ display: "block", fontSize: 11.5, color: "#94A3B8", marginTop: 3 }}>
+            {sub}
+          </span>
+        </span>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function FieldLabel({ text }: { text: string }) {
+  return (
+    <div
+      style={{
+        fontSize: 9.5,
+        fontWeight: 800,
+        letterSpacing: 0.7,
+        textTransform: "uppercase",
+        color: "#64748B",
+        marginBottom: 7,
+      }}
+    >
+      {text}
+    </div>
+  )
+}
+
+const fieldStyle: any = {
+  width: "100%",
+  background: "rgba(59,74,102,0.35)",
+  border: "1px solid #3B4A66",
+  borderRadius: 9,
+  padding: "10px 12px",
+  fontSize: 12.5,
+  color: "#F1F5F9",
+  fontFamily: "'Plus Jakarta Sans', sans-serif",
+  outline: "none",
+}
+
+function PickChip({
+  text,
+  on,
+  onClick,
+}: {
+  text: string
+  on: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        fontSize: 11.5,
+        fontWeight: 700,
+        color: on ? "#0B0F17" : "#CBD5E1",
+        background: on ? "#38BDF8" : "rgba(59,74,102,0.4)",
+        border: on ? "1px solid #38BDF8" : "1px solid rgba(59,74,102,0.9)",
+        borderRadius: 999,
+        padding: "7px 14px",
+        cursor: "pointer",
+        transition: "all 0.14s",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+      }}
+    >
+      {text}
+    </button>
+  )
+}
+
+function SettingsPage({ navigateTo }: { navigateTo: (p: string) => void }) {
+  const [major, setMajor] = useState(MAJORS[0])
+  const [minor, setMinor] = useState(MINORS[1])
+  const [tracks, setTracks] = useState<string[]>(["Software Engineering"])
+  const [days, setDays] = useState<string[]>(["Mon", "Wed", "Fri"])
+  const [earliest, setEarliest] = useState("10:00 AM")
+  const [commute, setCommute] = useState("55")
+  const [health, setHealth] = useState<string[]>(["Chronic fatigue"])
+  const [notes, setNotes] = useState(
+    "Prefer a 30-minute gap between back-to-back classes.",
+  )
+  const [saved, setSaved] = useState(false)
+
+  const toggle = (list: string[], set: (v: string[]) => void, v: string) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+  return (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <Header
+        crumbs={["Overview", "Settings & Preferences"]}
+        crumbNav={(c) => {
+          if (c === "Overview") navigateTo("Overview")
+        }}
+      />
+      <div style={{ flex: 1, overflow: "auto", minHeight: 0, padding: "26px 32px 32px" }}>
+        <div style={{ maxWidth: 880, margin: "0 auto" }}>
+          <div style={{ marginBottom: 22 }}>
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: 1.2,
+                textTransform: "uppercase",
+                color: "#38BDF8",
+                marginBottom: 8,
+              }}
+            >
+              Settings & Preferences
+            </div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#FFFFFF", letterSpacing: -0.5 }}>
+              Everything you set up on day one, editable
+            </div>
+            <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 6, lineHeight: 1.55 }}>
+              Change any of this and Slugpath re-scores your plan and backups on
+              the next screen you open.
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <SettingsCard
+              step="1"
+              title="Official record"
+              sub="Your transcript link — the source of every requirement check"
+            >
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                <div>
+                  <FieldLabel text="Student ID" />
+                  <input style={fieldStyle} defaultValue="1892204" readOnly />
+                </div>
+                <div>
+                  <FieldLabel text="Connection" />
+                  <div
+                    style={{
+                      ...fieldStyle,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <Icon d={ICONS.check} size={13} stroke="#34D399" strokeWidth={2.5} />
+                    <span style={{ flex: 1, color: "#34D399", fontWeight: 700 }}>
+                      MyUCSC linked
+                    </span>
+                    <span style={{ fontSize: 10.5, color: "#64748B" }}>
+                      synced today
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              step="2"
+              title="Academic path"
+              sub="Drives which requirements and careers Slugpath plans against"
+            >
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 16 }}>
+                <div>
+                  <FieldLabel text="Major" />
+                  <select
+                    style={fieldStyle}
+                    value={major}
+                    onChange={(e) => setMajor(e.target.value)}
+                  >
+                    {MAJORS.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <FieldLabel text="Minor" />
+                  <select
+                    style={fieldStyle}
+                    value={minor}
+                    onChange={(e) => setMinor(e.target.value)}
+                  >
+                    {MINORS.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <FieldLabel text="Career tracks" />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
+                {CAREER_TRACKS.map((t) => (
+                  <PickChip
+                    key={t}
+                    text={t}
+                    on={tracks.includes(t)}
+                    onClick={() => toggle(tracks, setTracks, t)}
+                  />
+                ))}
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              step="3"
+              title="Commute"
+              sub="Used to flag back-to-back classes you cannot physically reach"
+            >
+              <FieldLabel text="Days on campus" />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 16 }}>
+                {DAYS.map((d) => (
+                  <PickChip
+                    key={d}
+                    text={d}
+                    on={days.includes(d)}
+                    onClick={() => toggle(days, setDays, d)}
+                  />
+                ))}
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                <div>
+                  <FieldLabel text="Earliest class" />
+                  <select
+                    style={fieldStyle}
+                    value={earliest}
+                    onChange={(e) => setEarliest(e.target.value)}
+                  >
+                    {EARLIEST.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <FieldLabel text="Door-to-door minutes" />
+                  <input
+                    style={fieldStyle}
+                    value={commute}
+                    onChange={(e) => setCommute(e.target.value)}
+                  />
+                </div>
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              step="4"
+              title="Health & access"
+              sub="Private to your account — never shared with instructors"
+            >
+              <FieldLabel text="What affects your schedule" />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 16 }}>
+                {HEALTH_TAGS.map((h) => (
+                  <PickChip
+                    key={h}
+                    text={h}
+                    on={health.includes(h)}
+                    onClick={() => toggle(health, setHealth, h)}
+                  />
+                ))}
+              </div>
+              <FieldLabel text="Accommodations & notes" />
+              <textarea
+                style={{ ...fieldStyle, minHeight: 74, resize: "vertical", lineHeight: 1.55 }}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </SettingsCard>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                background: "#0F2942",
+                border: "1px solid rgba(16,185,129,0.35)",
+                borderRadius: 14,
+                padding: "16px 20px",
+              }}
+            >
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 800, color: "#FFFFFF" }}>
+                  {saved ? "Preferences saved" : "Save and re-score my plan"}
+                </div>
+                <div style={{ fontSize: 11.5, color: "#94A3B8", marginTop: 3 }}>
+                  {saved
+                    ? "Your degree plan, schedule and backups now use these settings."
+                    : "Nothing changes until you save. Your existing plan stays intact."}
+                </div>
+              </div>
+              <button
+                onClick={() => setSaved(true)}
+                style={{
+                  background: saved ? "rgba(52,211,153,0.15)" : "#10B981",
+                  border: saved ? "1px solid #34D399" : "1px solid #10B981",
+                  color: saved ? "#34D399" : "#04140E",
+                  borderRadius: 10,
+                  padding: "11px 20px",
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  flexShrink: 0,
+                }}
+              >
+                {saved ? "✓ Saved" : "Save changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Privacy & Data Sources ──────────────────────────────────────────────────
+
+const DATA_SOURCES = [
+  {
+    name: "MyUCSC transcript & holds",
+    why: "Confirms which requirements you have already satisfied",
+    on: true,
+    required: true,
+  },
+  {
+    name: "UCSC Course Catalog",
+    why: "Requirement rules, prerequisites and unit counts",
+    on: true,
+    required: true,
+  },
+  {
+    name: "Class Search availability",
+    why: "Live seat counts and waitlist position",
+    on: true,
+    required: false,
+  },
+  {
+    name: "Course evaluations archive",
+    why: "Difficulty, workload and instructor ratings on Insights",
+    on: true,
+    required: false,
+  },
+  {
+    name: "Your calendar",
+    why: "Detects conflicts with work shifts and appointments",
+    on: false,
+    required: false,
+  },
+]
+
+const NEVER = [
+  "Share your health or accommodation notes with instructors or advisors",
+  "Sell or license any part of your record to third parties",
+  "Use your transcript to train models",
+  "Post to your MyUCSC account or enroll you in anything automatically",
+]
+
+function PrivacyPage({ navigateTo }: { navigateTo: (p: string) => void }) {
+  const [sources, setSources] = useState(DATA_SOURCES.map((d) => d.on))
+  const [agreed, setAgreed] = useState(true)
+
+  return (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <Header
+        crumbs={["Overview", "Privacy & Data Sources"]}
+        crumbNav={(c) => {
+          if (c === "Overview") navigateTo("Overview")
+        }}
+      />
+      <div style={{ flex: 1, overflow: "auto", minHeight: 0, padding: "26px 32px 32px" }}>
+        <div style={{ maxWidth: 880, margin: "0 auto" }}>
+          <div style={{ marginBottom: 22 }}>
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: 1.2,
+                textTransform: "uppercase",
+                color: "#38BDF8",
+                marginBottom: 8,
+              }}
+            >
+              Privacy & Data Sources
+            </div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "#FFFFFF", letterSpacing: -0.5 }}>
+              What Slugpath reads on your behalf
+            </div>
+            <div style={{ fontSize: 12.5, color: "#94A3B8", marginTop: 6, lineHeight: 1.55 }}>
+              Version 1.4 · last updated August 2026. Turning a source off keeps
+              Slugpath working — it just stops answering the questions that
+              source supports.
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div
+              style={{
+                background: "#212B3D",
+                border: "1px solid #3B4A66",
+                borderRadius: 14,
+                padding: 20,
+              }}
+            >
+              <div style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF", marginBottom: 4 }}>
+                Connected sources
+              </div>
+              <div style={{ fontSize: 11.5, color: "#94A3B8", marginBottom: 16 }}>
+                Two sources are required for Slugpath to give official-first
+                answers. The rest are yours to choose.
+              </div>
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {DATA_SOURCES.map((d, i) => (
+                  <div
+                    key={d.name}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 14,
+                      padding: "13px 0",
+                      borderBottom:
+                        i === DATA_SOURCES.length - 1
+                          ? "none"
+                          : "1px solid rgba(59,74,102,0.5)",
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: "#F1F5F9" }}>
+                          {d.name}
+                        </span>
+                        {d.required && (
+                          <span
+                            style={{
+                              fontSize: 9,
+                              fontWeight: 800,
+                              letterSpacing: 0.5,
+                              textTransform: "uppercase",
+                              color: "#38BDF8",
+                              border: "1px solid rgba(56,189,248,0.4)",
+                              borderRadius: 999,
+                              padding: "2px 7px",
+                            }}
+                          >
+                            Required
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 3 }}>
+                        {d.why}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (d.required) return
+                        setSources(sources.map((v, j) => (j === i ? !v : v)))
+                      }}
+                      style={{
+                        width: 42,
+                        height: 24,
+                        flexShrink: 0,
+                        borderRadius: 999,
+                        border: "none",
+                        cursor: d.required ? "not-allowed" : "pointer",
+                        background: sources[i] ? "#10B981" : "rgba(59,74,102,0.9)",
+                        opacity: d.required ? 0.55 : 1,
+                        position: "relative",
+                        transition: "background 0.15s",
+                      }}
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 3,
+                          left: sources[i] ? 21 : 3,
+                          width: 18,
+                          height: 18,
+                          borderRadius: "50%",
+                          background: "#FFFFFF",
+                          transition: "left 0.15s",
+                        }}
+                      />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div
+                style={{
+                  background: "#212B3D",
+                  border: "1px solid rgba(248,113,113,0.3)",
+                  borderRadius: 14,
+                  padding: 20,
+                }}
+              >
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF", marginBottom: 12 }}>
+                  Slugpath will never
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {NEVER.map((n) => (
+                    <div key={n} style={{ display: "flex", gap: 9 }}>
+                      <span style={{ color: "#F87171", fontSize: 13, lineHeight: 1.4 }}>✕</span>
+                      <span style={{ fontSize: 11.5, color: "#CBD5E1", lineHeight: 1.5 }}>
+                        {n}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: "#212B3D",
+                  border: "1px solid #3B4A66",
+                  borderRadius: 14,
+                  padding: 20,
+                }}
+              >
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#FFFFFF", marginBottom: 12 }}>
+                  Retention & your rights
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  {[
+                    ["Transcript snapshots", "Kept 12 months, then deleted"],
+                    ["Health & access notes", "Kept until you delete them"],
+                    ["Assistant conversations", "Kept 30 days"],
+                    ["Export or delete everything", "Available any time, no request needed"],
+                  ].map((r) => (
+                    <div key={r[0]}>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, color: "#E2E8F0" }}>
+                        {r[0]}
+                      </div>
+                      <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 2 }}>
+                        {r[1]}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                background: "rgba(56,189,248,0.06)",
+                border: "1px solid rgba(56,189,248,0.25)",
+                borderRadius: 14,
+                padding: "16px 20px",
+              }}
+            >
+              <Icon d={ICONS.shield} size={18} stroke="#38BDF8" />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#FFFFFF" }}>
+                  {agreed
+                    ? "You accepted this agreement on 12 August 2026"
+                    : "Agreement withdrawn — official-first checks are paused"}
+                </div>
+                <div style={{ fontSize: 11, color: "#94A3B8", marginTop: 3 }}>
+                  Slugpath is a student project and is not an official UCSC
+                  advising service.
+                </div>
+              </div>
+              <button
+                onClick={() => setAgreed(!agreed)}
+                style={{
+                  background: "none",
+                  border: "1px solid #3B4A66",
+                  color: "#CBD5E1",
+                  borderRadius: 9,
+                  padding: "9px 16px",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  flexShrink: 0,
+                }}
+              >
+                {agreed ? "Withdraw consent" : "Accept agreement"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ─── Root App ─────────────────────────────────────────────────────────────────
 export default function App() {
+  const [onboarded, setOnboarded] = useState(false)
   const [activeNav, setActiveNav] = useState("Overview")
   const [assistantOpen, setAssistantOpen] = useState(false)
+
+  NAVIGATE = setActiveNav
+
+  const signOut = () => {
+    setActiveNav("Overview")
+    setAssistantOpen(false)
+    setOnboarded(false)
+  }
+
+  if (!onboarded) {
+    return <AuthPage onComplete={() => setOnboarded(true)} />
+  }
 
   const renderPage = () => {
     switch (activeNav) {
@@ -7458,11 +11746,14 @@ export default function App() {
         return <BackupOptionsPage navigateTo={setActiveNav} />
       case "Review Plan":
         return <ReviewPlanPage navigateTo={setActiveNav} />
+      case "Settings & Preferences":
+        return <SettingsPage navigateTo={setActiveNav} />
+      case "Privacy & Data":
+        return <PrivacyPage navigateTo={setActiveNav} />
       default:
         return <OverviewPage navigateTo={setActiveNav} />
     }
   }
-
   return (
     <div
       style={{
@@ -7482,6 +11773,7 @@ export default function App() {
         activeNav={activeNav}
         setActiveNav={setActiveNav}
         onOpenAssistant={() => setAssistantOpen(true)}
+        onSignOut={signOut}
       />
       <div
         style={{
